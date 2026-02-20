@@ -65,6 +65,7 @@ public class ChamadoController {
             chamado.setTitulo(chamadoForm.getTitulo());
             chamado.setDescricao(chamadoForm.getDescricao());
             chamado.setStatus(chamadoForm.getStatus());
+            chamado.setPrioridade(chamadoForm.getPrioridade());
 
             if ("FINALIZADO".equals(chamadoForm.getStatus()) &&
                     chamado.getDataFinalizacao() == null) {

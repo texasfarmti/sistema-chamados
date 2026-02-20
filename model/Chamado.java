@@ -25,6 +25,9 @@ public class Chamado {
 
     private LocalDateTime dataFinalizacao;
 
+    @Enumerated(EnumType.STRING)
+    private Prioridade prioridade;
+
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
