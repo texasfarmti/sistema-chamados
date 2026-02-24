@@ -19,7 +19,8 @@ public class Chamado {
     @Column(length = 1000)
     private String descricao;
 
-    private String status;
+    @Column(nullable = false)
+    private String status = "ABERTO";
 
     private LocalDateTime dataAbertura;
 
