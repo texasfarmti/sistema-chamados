@@ -20,6 +20,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
 
 @Controller
 @RequestMapping("/chamados")
@@ -152,5 +156,59 @@ public class ChamadoController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nome + "\"")
                 .header(HttpHeaders.CONTENT_TYPE, contentType)
                 .body(resource);
+    }
+
+    @GetMapping("/exportar")
+    public void exportarExcel(HttpServletResponse response) throws IOException {
+
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=chamados.xlsx");
+
+        List<Chamado> chamados = repository.findAll();
+
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Chamados");
+
+        // Cabeçalho
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("ID");
+        headerRow.createCell(1).setCellValue("Título");
+        headerRow.createCell(2).setCellValue("Descrição");
+        headerRow.createCell(3).setCellValue("Status");
+        headerRow.createCell(4).setCellValue("Prioridade");
+        headerRow.createCell(5).setCellValue("Usuário");
+        headerRow.createCell(6).setCellValue("Data Abertura");
+        headerRow.createCell(7).setCellValue("Data Finalização");
+
+        int rowNum = 1;
+
+        for (Chamado chamado : chamados) {
+            Row row = sheet.createRow(rowNum++);
+
+            row.createCell(0).setCellValue(chamado.getId());
+            row.createCell(1).setCellValue(chamado.getTitulo());
+            row.createCell(2).setCellValue(chamado.getDescricao());
+            row.createCell(3).setCellValue(chamado.getStatus());
+            row.createCell(4).setCellValue(
+                    chamado.getPrioridade() != null ? chamado.getPrioridade().name() : ""
+            );
+            row.createCell(5).setCellValue(
+                    chamado.getUsuario() != null ? chamado.getUsuario().getUsername() : ""
+            );
+            row.createCell(6).setCellValue(
+                    chamado.getDataAbertura() != null ? chamado.getDataAbertura().toString() : ""
+            );
+            row.createCell(7).setCellValue(
+                    chamado.getDataFinalizacao() != null ? chamado.getDataFinalizacao().toString() : ""
+            );
+        }
+
+        // Ajustar largura automática
+        for (int i = 0; i <= 7; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        workbook.write(response.getOutputStream());
+        workbook.close();
     }
 }
