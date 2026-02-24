@@ -25,6 +25,8 @@ public class Chamado {
 
     private LocalDateTime dataFinalizacao;
 
+    private String anexo;
+
     @Enumerated(EnumType.STRING)
     private Prioridade prioridade;
 
@@ -82,4 +84,8 @@ public class Chamado {
     public void setDataAbertura(LocalDateTime dataAbertura) {
         this.dataAbertura = dataAbertura;
     }
+
+    public String getAnexo() { return anexo; }
+
+    public void setAnexo(String anexo) { this.anexo = anexo; }
 }

@@ -8,7 +8,18 @@ import com.bitrx.sistemachamados.repository.UsuarioRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
+import java.util.UUID;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 
 @Controller
 @RequestMapping("/chamados")
@@ -53,7 +64,8 @@ public class ChamadoController {
 
     @PostMapping
     public String salvar(@ModelAttribute Chamado chamadoForm,
-                         Authentication authentication) {
+                         @RequestParam("arquivo") MultipartFile arquivo,
+                         Authentication authentication) throws IOException {
 
         Chamado chamado;
 
@@ -73,7 +85,9 @@ public class ChamadoController {
                 chamado.setDataFinalizacao(LocalDateTime.now());
             }
 
-        } else {
+        }
+
+        else {
 
             String username = authentication.getName();
 
@@ -84,6 +98,24 @@ public class ChamadoController {
             chamado = chamadoForm;
             chamado.setUsuario(usuarioLogado);
             chamado.setDataAbertura(LocalDateTime.now());
+        }
+
+        if (!arquivo.isEmpty()) {
+
+            String nomeArquivo = UUID.randomUUID() + "_" + arquivo.getOriginalFilename();
+
+            Path caminho = Paths.get(System.getProperty("user.dir"), "uploads");
+            Files.createDirectories(caminho);
+
+            Path arquivoPath = caminho.resolve(nomeArquivo);
+
+            Files.copy(
+                    arquivo.getInputStream(),
+                    arquivoPath,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+
+            chamado.setAnexo(nomeArquivo);
         }
 
         repository.save(chamado);
@@ -97,5 +129,28 @@ public class ChamadoController {
                 .orElseThrow(() -> new IllegalArgumentException("ID inválido: " + id));
         model.addAttribute("chamado", chamado);
         return "editar-chamado";
+    }
+
+    @GetMapping("/anexo/{nome}")
+    public ResponseEntity<Resource> visualizarAnexo(@PathVariable String nome) throws IOException {
+
+        Path caminho = Paths.get(System.getProperty("user.dir"), "uploads").resolve(nome);
+
+        Resource resource = new UrlResource(caminho.toUri());
+
+        if (!resource.exists()) {
+            throw new RuntimeException("Arquivo não encontrado");
+        }
+
+        String contentType = Files.probeContentType(caminho);
+
+        if (contentType == null) {
+            contentType = "application/octet-stream";
+        }
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + nome + "\"")
+                .header(HttpHeaders.CONTENT_TYPE, contentType)
+                .body(resource);
     }
 }
