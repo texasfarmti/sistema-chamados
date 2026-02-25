@@ -106,6 +106,18 @@ public class ChamadoController {
 
         if (!arquivo.isEmpty()) {
 
+            if (arquivo.getSize() > 10_000_000) {
+                throw new RuntimeException("Arquivo muito grande");
+            }
+
+            String contentType = arquivo.getContentType();
+            if (contentType == null ||
+                    (!contentType.startsWith("image/")
+                            && !contentType.equals("application/pdf"))) {
+                throw new RuntimeException("Tipo não permitido");
+            }
+
+
             String nomeArquivo = UUID.randomUUID() + "_" + arquivo.getOriginalFilename();
 
             Path caminho = Paths.get(System.getProperty("user.dir"), "uploads");
