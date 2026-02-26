@@ -2,6 +2,8 @@ package com.bitrx.sistemachamados.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,58 +37,12 @@ public class Chamado {
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
-    public Usuario getUsuario() {
-        return usuario;
-    }
+    @ManyToOne
+    @JoinColumn(name = "tecnico_id")
+    private Usuario tecnico;
 
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
+    @OneToMany(mappedBy = "chamado", cascade = CascadeType.ALL)
+    private List<HistoricoChamado> historicos = new ArrayList<>();
 
-    public Chamado() {
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getTitulo() {
-        return titulo;
-    }
-
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
-
-    public void setDescricao(String descricao) {
-        this.descricao = descricao;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public void setDataFinalizacao(LocalDateTime dataFinalizacao) {
-        this.dataFinalizacao = dataFinalizacao;
-    }
-
-    public void setDataAbertura(LocalDateTime dataAbertura) {
-        this.dataAbertura = dataAbertura;
-    }
-
-    public String getAnexo() { return anexo; }
-
-    public void setAnexo(String anexo) { this.anexo = anexo; }
+    public Chamado() {}
 }

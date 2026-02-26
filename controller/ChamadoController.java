@@ -1,10 +1,13 @@
 package com.bitrx.sistemachamados.controller;
 
+import com.bitrx.sistemachamados.model.Prioridade;
 import org.springframework.security.core.Authentication;
 import com.bitrx.sistemachamados.model.Chamado;
 import com.bitrx.sistemachamados.model.Usuario;
+import com.bitrx.sistemachamados.model.HistoricoChamado;
 import com.bitrx.sistemachamados.repository.ChamadoRepository;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
+import com.bitrx.sistemachamados.repository.HistoricoChamadoRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +18,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.*;
+
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -23,7 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.List;
+
 
 @Controller
 @RequestMapping("/chamados")
@@ -31,11 +35,14 @@ public class ChamadoController {
 
     private final ChamadoRepository repository;
     private final UsuarioRepository usuarioRepository;
+    private final HistoricoChamadoRepository historicoRepository;
 
     public ChamadoController(ChamadoRepository repository,
-                             UsuarioRepository usuarioRepository) {
+                             UsuarioRepository usuarioRepository,
+                             HistoricoChamadoRepository historicoRepository) {
         this.repository = repository;
         this.usuarioRepository = usuarioRepository;
+        this.historicoRepository = historicoRepository;
     }
 
     // LISTAR TODOS
@@ -46,16 +53,34 @@ public class ChamadoController {
 
         Usuario usuarioLogado = usuarioRepository
                 .findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+                .orElseThrow();
 
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
 
-        if (isAdmin) {
-            model.addAttribute("chamados", repository.findAll());
+        boolean isTecnico = authentication.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_TECNICO"));
+
+        List<Chamado> chamados;
+
+        if (isAdmin || isTecnico) {
+            chamados = repository.findAll();
         } else {
-            model.addAttribute("chamados", repository.findByUsuario(usuarioLogado));
+            chamados = repository.findByUsuario(usuarioLogado);
         }
+
+        // AGORA monta o mapa
+        Map<Long, Boolean> mapaHistorico = new HashMap<>();
+
+        for (Chamado c : chamados) {
+            mapaHistorico.put(
+                    c.getId(),
+                    historicoRepository.existsByChamadoId(c.getId())
+            );
+        }
+
+        model.addAttribute("chamados", chamados);
+        model.addAttribute("mapaHistorico", mapaHistorico);
 
         return "lista-chamados";
     }
@@ -68,8 +93,15 @@ public class ChamadoController {
 
     @PostMapping
     public String salvar(@ModelAttribute Chamado chamadoForm,
+                         @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
                          @RequestParam("arquivo") MultipartFile arquivo,
                          Authentication authentication) throws IOException {
+
+        String username = authentication.getName();
+
+        Usuario usuarioLogado = usuarioRepository
+                .findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
         Chamado chamado;
 
@@ -78,30 +110,85 @@ public class ChamadoController {
             chamado = repository.findById(chamadoForm.getId())
                     .orElseThrow(() -> new RuntimeException("Chamado não encontrado"));
 
+            String statusAntigo = chamado.getStatus();
+            Prioridade prioridadeAntiga = chamado.getPrioridade();
+            Usuario tecnicoAntigo = chamado.getTecnico();
+
+            Usuario tecnicoNovo = null;
+            if (tecnicoId != null) {
+                tecnicoNovo = usuarioRepository.findById(tecnicoId)
+                        .orElseThrow(() -> new RuntimeException("Técnico não encontrado"));
+            }
+
+            if (!Objects.equals(statusAntigo, chamadoForm.getStatus())) {
+
+                HistoricoChamado historico = new HistoricoChamado();
+                historico.setChamado(chamado);
+                historico.setUsuario(usuarioLogado);
+                historico.setDescricaoAlteracao(
+                        "Status alterado de '" + statusAntigo +
+                                "' para '" + chamadoForm.getStatus() + "'"
+                );
+
+                historicoRepository.save(historico);
+            }
+
+            if (!Objects.equals(prioridadeAntiga, chamadoForm.getPrioridade())) {
+
+                HistoricoChamado historico = new HistoricoChamado();
+                historico.setChamado(chamado);
+                historico.setUsuario(usuarioLogado);
+                historico.setDescricaoAlteracao(
+                        "Prioridade alterada de '" + prioridadeAntiga +
+                                "' para '" + chamadoForm.getPrioridade() + "'"
+                );
+
+                historicoRepository.save(historico);
+            }
+
+            if (!Objects.equals(
+                    tecnicoAntigo != null ? tecnicoAntigo.getId() : null,
+                    tecnicoNovo != null ? tecnicoNovo.getId() : null)) {
+
+                String nomeAntigo = tecnicoAntigo != null ? tecnicoAntigo.getUsername() : "Nenhum";
+                String nomeNovo = tecnicoNovo != null ? tecnicoNovo.getUsername() : "Nenhum";
+
+                HistoricoChamado historico = new HistoricoChamado();
+                historico.setChamado(chamado);
+                historico.setUsuario(usuarioLogado);
+                historico.setDescricaoAlteracao(
+                        "Técnico alterado de '" + nomeAntigo +
+                                "' para '" + nomeNovo + "'"
+                );
+
+                historicoRepository.save(historico);
+            }
+
             chamado.setTitulo(chamadoForm.getTitulo());
             chamado.setDescricao(chamadoForm.getDescricao());
             chamado.setStatus(chamadoForm.getStatus());
             chamado.setPrioridade(chamadoForm.getPrioridade());
+            chamado.setTecnico(tecnicoNovo);
 
-            if ("FINALIZADO".equals(chamadoForm.getStatus()) &&
-                    chamado.getDataFinalizacao() == null) {
+            if ("FINALIZADO".equals(chamadoForm.getStatus())
+                    && chamado.getDataFinalizacao() == null) {
 
                 chamado.setDataFinalizacao(LocalDateTime.now());
             }
-
         }
 
         else {
 
-            String username = authentication.getName();
-
-            Usuario usuarioLogado = usuarioRepository
-                    .findByUsername(username)
-                    .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
-
             chamado = chamadoForm;
             chamado.setUsuario(usuarioLogado);
             chamado.setDataAbertura(LocalDateTime.now());
+
+            if (tecnicoId != null) {
+                Usuario tecnico = usuarioRepository.findById(tecnicoId)
+                        .orElseThrow(() -> new RuntimeException("Técnico não encontrado"));
+
+                chamado.setTecnico(tecnico);
+            }
         }
 
         if (!arquivo.isEmpty()) {
@@ -116,7 +203,6 @@ public class ChamadoController {
                             && !contentType.equals("application/pdf"))) {
                 throw new RuntimeException("Tipo não permitido");
             }
-
 
             String nomeArquivo = UUID.randomUUID() + "_" + arquivo.getOriginalFilename();
 
@@ -141,9 +227,18 @@ public class ChamadoController {
 
     @GetMapping("/editar/{id}")
     public String editarChamado(@PathVariable Long id, Model model) {
+
         Chamado chamado = repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("ID inválido: " + id));
+
         model.addAttribute("chamado", chamado);
+
+        model.addAttribute("tecnicos",
+                usuarioRepository.findByRole("ROLE_TECNICO"));
+
+        model.addAttribute("historico",
+                historicoRepository.findByChamadoIdOrderByDataAlteracaoDesc(id));
+
         return "editar-chamado";
     }
 
@@ -222,5 +317,18 @@ public class ChamadoController {
 
         workbook.write(response.getOutputStream());
         workbook.close();
+    }
+
+    @GetMapping("/detalhe/{id}")
+    public String detalhe(@PathVariable Long id, Model model) {
+
+        Chamado chamado = repository.findById(id)
+                .orElseThrow();
+
+        model.addAttribute("chamado", chamado);
+        model.addAttribute("historico",
+                historicoRepository.findByChamadoIdOrderByDataAlteracaoDesc(id));
+
+        return "detalhe-chamado";
     }
 }
