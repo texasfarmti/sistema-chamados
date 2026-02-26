@@ -33,6 +33,10 @@ public class Chamado {
     @Enumerated(EnumType.STRING)
     private Prioridade prioridade;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoSolicitacao tipoSolicitacao = TipoSolicitacao.ATENDIMENTO;
+
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;

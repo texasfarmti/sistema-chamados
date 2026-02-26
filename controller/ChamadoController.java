@@ -5,6 +5,7 @@ import org.springframework.security.core.Authentication;
 import com.bitrx.sistemachamados.model.Chamado;
 import com.bitrx.sistemachamados.model.Usuario;
 import com.bitrx.sistemachamados.model.HistoricoChamado;
+import com.bitrx.sistemachamados.model.TipoSolicitacao;
 import com.bitrx.sistemachamados.repository.ChamadoRepository;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
 import com.bitrx.sistemachamados.repository.HistoricoChamadoRepository;
@@ -46,7 +47,9 @@ public class ChamadoController {
     }
 
     @GetMapping
-    public String listar(Model model, Authentication authentication) {
+    public String listar(@RequestParam(required = false) TipoSolicitacao tipo,
+                         Model model,
+                         Authentication authentication) {
 
         String username = authentication.getName();
 
@@ -63,9 +66,21 @@ public class ChamadoController {
         List<Chamado> chamados;
 
         if (isAdmin || isTecnico) {
-            chamados = repository.findAll();
+
+            if (tipo != null) {
+                chamados = repository.findByTipoSolicitacao(tipo);
+            } else {
+                chamados = repository.findAll();
+            }
+
         } else {
-            chamados = repository.findByUsuario(usuarioLogado);
+
+            if (tipo != null) {
+                chamados = repository
+                        .findByUsuarioAndTipoSolicitacao(usuarioLogado, tipo);
+            } else {
+                chamados = repository.findByUsuario(usuarioLogado);
+            }
         }
 
         for (Chamado c : chamados) {
@@ -83,7 +98,7 @@ public class ChamadoController {
 
         model.addAttribute("chamados", chamados);
         model.addAttribute("mapaHistorico", mapaHistorico);
-
+        model.addAttribute("tipoSelecionado", tipo);
         model.addAttribute("usuarioLogado", usuarioLogado);
 
         return "lista-chamados";
@@ -91,7 +106,11 @@ public class ChamadoController {
 
     @GetMapping("/novo")
     public String novo(Model model) {
-        model.addAttribute("chamado", new Chamado());
+
+        Chamado chamado = new Chamado();
+        chamado.setTipoSolicitacao(TipoSolicitacao.ATENDIMENTO); // padrão
+
+        model.addAttribute("chamado", chamado);
         return "form-chamado";
     }
 
