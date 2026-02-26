@@ -1,6 +1,7 @@
 package com.bitrx.sistemachamados.controller;
 
 import com.bitrx.sistemachamados.model.Usuario;
+import com.bitrx.sistemachamados.model.Empresa;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -23,6 +24,7 @@ public class UsuarioController {
     @GetMapping("/novo")
     public String novoUsuario(Model model) {
         model.addAttribute("usuario", new Usuario());
+        model.addAttribute("empresas", Empresa.values());
         return "form-usuario";
     }
 

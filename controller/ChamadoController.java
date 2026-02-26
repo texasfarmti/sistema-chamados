@@ -45,7 +45,6 @@ public class ChamadoController {
         this.historicoRepository = historicoRepository;
     }
 
-    // LISTAR TODOS
     @GetMapping
     public String listar(Model model, Authentication authentication) {
 
@@ -69,7 +68,10 @@ public class ChamadoController {
             chamados = repository.findByUsuario(usuarioLogado);
         }
 
-        // AGORA monta o mapa
+        for (Chamado c : chamados) {
+            c.definirCorPelaEmpresa();
+        }
+
         Map<Long, Boolean> mapaHistorico = new HashMap<>();
 
         for (Chamado c : chamados) {
@@ -81,6 +83,8 @@ public class ChamadoController {
 
         model.addAttribute("chamados", chamados);
         model.addAttribute("mapaHistorico", mapaHistorico);
+
+        model.addAttribute("usuarioLogado", usuarioLogado);
 
         return "lista-chamados";
     }

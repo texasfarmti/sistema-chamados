@@ -28,7 +28,7 @@ public class Chamado {
 
     private LocalDateTime dataFinalizacao;
 
-    private String anexo;
+    private String anexo;;
 
     @Enumerated(EnumType.STRING)
     private Prioridade prioridade;
@@ -45,4 +45,21 @@ public class Chamado {
     private List<HistoricoChamado> historicos = new ArrayList<>();
 
     public Chamado() {}
+
+    @Transient
+    private String corStatus;
+
+    public void definirCorPelaEmpresa() {
+
+        if (this.usuario == null || this.usuario.getEmpresa() == null) {
+            this.corStatus = "bg-secondary";
+            return;
+        }
+
+        if (this.usuario.getEmpresa() == Empresa.LOJA) {
+            this.corStatus = "bg-danger";   // vermelho
+        } else if (this.usuario.getEmpresa() == Empresa.FABRICA) {
+            this.corStatus = "bg-primary";  // azul
+        }
+    }
 }

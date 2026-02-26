@@ -17,5 +17,8 @@ public class Usuario {
     private String password;
     private String role;
 
+    @Enumerated(EnumType.STRING)
+    private Empresa empresa;
+
 
 }
