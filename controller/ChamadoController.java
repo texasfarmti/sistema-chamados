@@ -1,6 +1,12 @@
 package com.bitrx.sistemachamados.controller;
 
 import com.bitrx.sistemachamados.model.Prioridade;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
 import com.bitrx.sistemachamados.model.Chamado;
 import com.bitrx.sistemachamados.model.Usuario;
@@ -34,9 +40,14 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("/chamados")
 public class ChamadoController {
 
+    @Autowired
     private final ChamadoRepository repository;
+    @Autowired
     private final UsuarioRepository usuarioRepository;
+    @Autowired
     private final HistoricoChamadoRepository historicoRepository;
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
     public ChamadoController(ChamadoRepository repository,
                              UsuarioRepository usuarioRepository,
@@ -48,6 +59,8 @@ public class ChamadoController {
 
     @GetMapping
     public String listar(@RequestParam(required = false) TipoSolicitacao tipo,
+                         @RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "10") int size,
                          Model model,
                          Authentication authentication) {
 
@@ -63,25 +76,29 @@ public class ChamadoController {
         boolean isTecnico = authentication.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_TECNICO"));
 
-        List<Chamado> chamados;
+        Pageable pageable = PageRequest.of(page, size, Sort.by("dataAbertura").descending());
+
+        Page<Chamado> pagina;
 
         if (isAdmin || isTecnico) {
 
             if (tipo != null) {
-                chamados = repository.findByTipoSolicitacao(tipo);
+                pagina = repository.findByTipoSolicitacao(tipo, pageable);
             } else {
-                chamados = repository.findAll();
+                pagina = repository.findAll(pageable);
             }
 
         } else {
 
             if (tipo != null) {
-                chamados = repository
-                        .findByUsuarioAndTipoSolicitacao(usuarioLogado, tipo);
+                pagina = repository
+                        .findByUsuarioAndTipoSolicitacao(usuarioLogado, tipo, pageable);
             } else {
-                chamados = repository.findByUsuario(usuarioLogado);
+                pagina = repository.findByUsuario(usuarioLogado, pageable);
             }
         }
+
+        List<Chamado> chamados = pagina.getContent();
 
         for (Chamado c : chamados) {
             c.definirCorPelaEmpresa();
@@ -100,6 +117,10 @@ public class ChamadoController {
         model.addAttribute("mapaHistorico", mapaHistorico);
         model.addAttribute("tipoSelecionado", tipo);
         model.addAttribute("usuarioLogado", usuarioLogado);
+
+        model.addAttribute("paginaAtual", page);
+        model.addAttribute("totalPaginas", pagina.getTotalPages());
+        model.addAttribute("totalItens", pagina.getTotalElements());
 
         return "lista-chamados";
     }
@@ -243,7 +264,19 @@ public class ChamadoController {
             chamado.setAnexo(nomeArquivo);
         }
 
+        boolean novoChamado = (chamadoForm.getId() == null);
+
         repository.save(chamado);
+
+        if (novoChamado) {
+            System.out.println("Enviando notificação WebSocket...");
+
+            messagingTemplate.convertAndSend(
+                    "/topic/admin-tecnico",
+                    "Novo chamado #" + chamado.getId() +
+                            " aberto por " + usuarioLogado.getUsername()
+            );
+        }
 
         return "redirect:/chamados";
     }
