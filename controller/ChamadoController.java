@@ -340,8 +340,9 @@ public class ChamadoController {
         headerRow.createCell(3).setCellValue("Status");
         headerRow.createCell(4).setCellValue("Prioridade");
         headerRow.createCell(5).setCellValue("Usuário");
-        headerRow.createCell(6).setCellValue("Data Abertura");
-        headerRow.createCell(7).setCellValue("Data Finalização");
+        headerRow.createCell(6).setCellValue("Técnico");
+        headerRow.createCell(7).setCellValue("Data Abertura");
+        headerRow.createCell(8).setCellValue("Data Finalização");
 
         int rowNum = 1;
 
@@ -359,9 +360,12 @@ public class ChamadoController {
                     chamado.getUsuario() != null ? chamado.getUsuario().getUsername() : ""
             );
             row.createCell(6).setCellValue(
-                    chamado.getDataAbertura() != null ? chamado.getDataAbertura().toString() : ""
+                    chamado.getTecnico() != null ? chamado.getTecnico().getUsername() : ""
             );
             row.createCell(7).setCellValue(
+                    chamado.getDataAbertura() != null ? chamado.getDataAbertura().toString() : ""
+            );
+            row.createCell(8).setCellValue(
                     chamado.getDataFinalizacao() != null ? chamado.getDataFinalizacao().toString() : ""
             );
         }
