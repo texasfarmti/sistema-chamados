@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Getter
 @Setter
 @Entity
@@ -53,6 +55,9 @@ public class Chamado {
     @Transient
     private String corStatus;
 
+    @Transient
+    private String corPrioridade;
+
     public void definirCorPelaEmpresa() {
 
         if (this.usuario == null || this.usuario.getEmpresa() == null) {
@@ -64,6 +69,24 @@ public class Chamado {
             this.corStatus = "bg-danger";   // vermelho
         } else if (this.usuario.getEmpresa() == Empresa.FABRICA) {
             this.corStatus = "bg-primary";  // azul
+        }
+    }
+
+    public void definirCorPelaPrioridade() {
+
+        if (this.prioridade == null) {
+            this.corPrioridade = "bg-secondary";
+            return;
+        }
+
+        if (this.prioridade == Prioridade.ALTA) {
+            this.corPrioridade = "bg-danger";     // vermelho
+        }
+        else if (this.prioridade == Prioridade.MEDIA) {
+            this.corPrioridade = "bg-warning";    // amarelo
+        }
+        else if (this.prioridade == Prioridade.BAIXA) {
+            this.corPrioridade = "bg-success";    // verde
         }
     }
 }

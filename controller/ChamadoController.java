@@ -102,6 +102,7 @@ public class ChamadoController {
 
         for (Chamado c : chamados) {
             c.definirCorPelaEmpresa();
+            c.definirCorPelaPrioridade();
         }
 
         Map<Long, Boolean> mapaHistorico = new HashMap<>();
