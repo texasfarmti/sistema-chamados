@@ -1,6 +1,7 @@
 package com.bitrx.sistemachamados.controller;
 
 import com.bitrx.sistemachamados.model.Prioridade;
+import com.bitrx.sistemachamados.repository.TipoAtendimentoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -12,6 +13,7 @@ import com.bitrx.sistemachamados.model.Chamado;
 import com.bitrx.sistemachamados.model.Usuario;
 import com.bitrx.sistemachamados.model.HistoricoChamado;
 import com.bitrx.sistemachamados.model.TipoSolicitacao;
+import com.bitrx.sistemachamados.model.TipoAtendimento;
 import com.bitrx.sistemachamados.repository.ChamadoRepository;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
 import com.bitrx.sistemachamados.repository.HistoricoChamadoRepository;
@@ -48,6 +50,8 @@ public class ChamadoController {
     private final HistoricoChamadoRepository historicoRepository;
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+    @Autowired
+    private TipoAtendimentoRepository tipoAtendimentoRepository;
 
     public ChamadoController(ChamadoRepository repository,
                              UsuarioRepository usuarioRepository,
@@ -130,9 +134,11 @@ public class ChamadoController {
     public String novo(Model model) {
 
         Chamado chamado = new Chamado();
-        chamado.setTipoSolicitacao(TipoSolicitacao.ATENDIMENTO); // padrão
+        chamado.setTipoSolicitacao(TipoSolicitacao.ATENDIMENTO);
 
         model.addAttribute("chamado", chamado);
+
+        model.addAttribute("tiposAtendimento", tipoAtendimentoRepository.findAll());
         return "form-chamado";
     }
 
@@ -158,6 +164,7 @@ public class ChamadoController {
             String statusAntigo = chamado.getStatus();
             Prioridade prioridadeAntiga = chamado.getPrioridade();
             Usuario tecnicoAntigo = chamado.getTecnico();
+            LocalDateTime dataPrevisaoAntiga = chamado.getDataPrevisao();
 
             Usuario tecnicoNovo = null;
             if (tecnicoId != null) {
@@ -209,11 +216,28 @@ public class ChamadoController {
                 historicoRepository.save(historico);
             }
 
-            chamado.setTitulo(chamadoForm.getTitulo());
+            if (chamadoForm.getDataPrevisao() != null &&
+                    !Objects.equals(dataPrevisaoAntiga, chamadoForm.getDataPrevisao())) {
+
+                HistoricoChamado historico = new HistoricoChamado();
+                historico.setChamado(chamado);
+                historico.setUsuario(usuarioLogado);
+                historico.setDescricaoAlteracao(
+                        "Data de Previsão alterada de '" + dataPrevisaoAntiga +
+                                "' para '" + chamadoForm.getDataPrevisao() + "'"
+                );
+
+                historicoRepository.save(historico);
+            }
+
+            chamado.setTipoAtendimento(chamadoForm.getTipoAtendimento());
             chamado.setDescricao(chamadoForm.getDescricao());
             chamado.setStatus(chamadoForm.getStatus());
             chamado.setPrioridade(chamadoForm.getPrioridade());
             chamado.setTecnico(tecnicoNovo);
+            if (chamadoForm.getDataPrevisao() != null) {
+                chamado.setDataPrevisao(chamadoForm.getDataPrevisao());
+            }
 
             if ("FINALIZADO".equals(chamadoForm.getStatus())
                     && chamado.getDataFinalizacao() == null) {
@@ -227,6 +251,12 @@ public class ChamadoController {
             chamado = chamadoForm;
             chamado.setUsuario(usuarioLogado);
             chamado.setDataAbertura(LocalDateTime.now());
+
+            if (chamado.getDataPrevisao() == null) {
+                chamado.setDataPrevisao(
+                        chamado.getDataAbertura().plusHours(24)
+                );
+            }
 
             if (tecnicoId != null) {
                 Usuario tecnico = usuarioRepository.findById(tecnicoId)
@@ -296,6 +326,11 @@ public class ChamadoController {
         model.addAttribute("historico",
                 historicoRepository.findByChamadoIdOrderByDataAlteracaoDesc(id));
 
+        model.addAttribute(
+                "tiposAtendimento",
+                tipoAtendimentoRepository.findAll()
+        );
+
         return "editar-chamado";
     }
 
@@ -336,7 +371,7 @@ public class ChamadoController {
         // Cabeçalho
         Row headerRow = sheet.createRow(0);
         headerRow.createCell(0).setCellValue("ID");
-        headerRow.createCell(1).setCellValue("Título");
+        headerRow.createCell(1).setCellValue("Tipo de Atendimento");
         headerRow.createCell(2).setCellValue("Descrição");
         headerRow.createCell(3).setCellValue("Status");
         headerRow.createCell(4).setCellValue("Prioridade");
@@ -344,6 +379,7 @@ public class ChamadoController {
         headerRow.createCell(6).setCellValue("Técnico");
         headerRow.createCell(7).setCellValue("Data Abertura");
         headerRow.createCell(8).setCellValue("Data Finalização");
+        headerRow.createCell(9).setCellValue("Previsão");
 
         int rowNum = 1;
 
@@ -351,7 +387,11 @@ public class ChamadoController {
             Row row = sheet.createRow(rowNum++);
 
             row.createCell(0).setCellValue(chamado.getId());
-            row.createCell(1).setCellValue(chamado.getTitulo());
+            row.createCell(1).setCellValue(
+                    chamado.getTipoAtendimento() != null
+                            ? chamado.getTipoAtendimento().getNome()
+                            : ""
+            );
             row.createCell(2).setCellValue(chamado.getDescricao());
             row.createCell(3).setCellValue(chamado.getStatus());
             row.createCell(4).setCellValue(
@@ -368,6 +408,11 @@ public class ChamadoController {
             );
             row.createCell(8).setCellValue(
                     chamado.getDataFinalizacao() != null ? chamado.getDataFinalizacao().toString() : ""
+            );
+            row.createCell(9).setCellValue(
+                    chamado.getDataPrevisao() != null
+                            ? chamado.getDataPrevisao().toString()
+                            : ""
             );
         }
 

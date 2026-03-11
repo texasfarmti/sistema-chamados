@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Slf4j
 @Getter
@@ -18,7 +19,9 @@ public class Chamado {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String titulo;
+    @ManyToOne
+    @JoinColumn(name = "tipo_atendimento_id")
+    private TipoAtendimento tipoAtendimento;
 
     @Column(length = 1000)
     private String descricao;
@@ -29,6 +32,9 @@ public class Chamado {
     private LocalDateTime dataAbertura;
 
     private LocalDateTime dataFinalizacao;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
+    private LocalDateTime dataPrevisao;
 
     private String anexo;;
 
