@@ -18,8 +18,12 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/images/**", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/push/subscribe").permitAll() // LIBERA PUSH
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
+                )
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/push/subscribe") // IGNORA CSRF
                 )
                 .formLogin(form -> form
                         .loginPage("/login")

@@ -1,7 +1,7 @@
 package com.bitrx.sistemachamados.controller;
 
-import com.bitrx.sistemachamados.model.Prioridade;
-import com.bitrx.sistemachamados.repository.TipoAtendimentoRepository;
+import com.bitrx.sistemachamados.model.*;
+import com.bitrx.sistemachamados.service.PushNotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -9,14 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
-import com.bitrx.sistemachamados.model.Chamado;
-import com.bitrx.sistemachamados.model.Usuario;
-import com.bitrx.sistemachamados.model.HistoricoChamado;
-import com.bitrx.sistemachamados.model.TipoSolicitacao;
-import com.bitrx.sistemachamados.model.TipoAtendimento;
 import com.bitrx.sistemachamados.repository.ChamadoRepository;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
 import com.bitrx.sistemachamados.repository.HistoricoChamadoRepository;
+import com.bitrx.sistemachamados.repository.TipoAtendimentoRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -52,13 +48,23 @@ public class ChamadoController {
     private SimpMessagingTemplate messagingTemplate;
     @Autowired
     private TipoAtendimentoRepository tipoAtendimentoRepository;
+    @Autowired
+    private PushNotificationService pushNotificationService;
 
-    public ChamadoController(ChamadoRepository repository,
-                             UsuarioRepository usuarioRepository,
-                             HistoricoChamadoRepository historicoRepository) {
+    @Autowired
+    public ChamadoController(
+            ChamadoRepository repository,
+            UsuarioRepository usuarioRepository,
+            HistoricoChamadoRepository historicoRepository,
+            TipoAtendimentoRepository tipoAtendimentoRepository,
+            SimpMessagingTemplate messagingTemplate,
+            PushNotificationService pushNotificationService) {
         this.repository = repository;
         this.usuarioRepository = usuarioRepository;
         this.historicoRepository = historicoRepository;
+        this.tipoAtendimentoRepository = tipoAtendimentoRepository;
+        this.messagingTemplate = messagingTemplate;
+        this.pushNotificationService = pushNotificationService;
     }
 
     @GetMapping
@@ -155,13 +161,14 @@ public class ChamadoController {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
         Chamado chamado;
+        String statusAntigo = null;
 
         if (chamadoForm.getId() != null) {
 
             chamado = repository.findById(chamadoForm.getId())
                     .orElseThrow(() -> new RuntimeException("Chamado não encontrado"));
 
-            String statusAntigo = chamado.getStatus();
+            statusAntigo = chamado.getStatus();
             Prioridade prioridadeAntiga = chamado.getPrioridade();
             Usuario tecnicoAntigo = chamado.getTecnico();
             LocalDateTime dataPrevisaoAntiga = chamado.getDataPrevisao();
@@ -299,13 +306,25 @@ public class ChamadoController {
 
         repository.save(chamado);
 
-        if (novoChamado) {
-            System.out.println("Enviando notificação WebSocket...");
+        if ("EM_ANDAMENTO".equals(chamado.getStatus())
+                && !"EM_ANDAMENTO".equals(statusAntigo)) {
 
+            System.out.println("Subscriptions: " + PushController.subscriptions.size());
+
+            for (PushSubscription sub : PushController.subscriptions) {
+                pushNotificationService.enviarNotificacao(
+                        sub,
+                        "Chamado em atendimento",
+                        "Chamado #" + chamado.getId() + " iniciado"
+                );
+
+            }
+        }
+
+        if (novoChamado) {
             messagingTemplate.convertAndSend(
                     "/topic/admin-tecnico",
-                    "Novo chamado #" + chamado.getId() +
-                            " aberto por " + usuarioLogado.getUsername()
+                    Map.of("texto", "Novo chamado #" + chamado.getId() + " aberto por " + usuarioLogado.getUsername())
             );
         }
 
