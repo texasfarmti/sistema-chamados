@@ -237,6 +237,7 @@ public class ChamadoController {
                 historicoRepository.save(historico);
             }
 
+            chamado.setTipoSolicitacao(chamadoForm.getTipoSolicitacao());
             chamado.setTipoAtendimento(chamadoForm.getTipoAtendimento());
             chamado.setDescricao(chamadoForm.getDescricao());
             chamado.setStatus(chamadoForm.getStatus());
