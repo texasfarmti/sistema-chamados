@@ -8,6 +8,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.bitrx.sistemachamados.dto.ChamadosPorDiaDTO;
+import com.bitrx.sistemachamados.dto.DashboardPizzaDTO;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+
 import java.util.List;
 
 @Repository
@@ -21,5 +28,47 @@ public interface ChamadoRepository extends JpaRepository<Chamado, Long> {
     Page<Chamado> findByUsuarioAndTipoSolicitacao(Usuario usuario,
                                                   TipoSolicitacao tipo,
                                                   Pageable pageable);
+
+    @Query("""
+        SELECT new com.bitrx.sistemachamados.dto.ChamadosPorDiaDTO(
+            DATE(c.dataAbertura),
+            COUNT(c)
+        )
+        FROM Chamado c
+        GROUP BY DATE(c.dataAbertura)
+        ORDER BY DATE(c.dataAbertura)
+    """)
+    List<ChamadosPorDiaDTO> chamadosPorDia();
+
+
+    @Query("""
+        SELECT new com.bitrx.sistemachamados.dto.DashboardPizzaDTO(
+            ta.nome,
+            COUNT(c)
+        )
+        FROM Chamado c
+        JOIN c.tipoAtendimento ta
+        WHERE c.dataAbertura BETWEEN :inicio AND :fim
+        GROUP BY ta.nome
+    """)
+    List<DashboardPizzaDTO> chamadosPorTipoAtendimento(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("fim") LocalDateTime fim
+    );
+
+
+    @Query("""
+    SELECT new com.bitrx.sistemachamados.dto.DashboardPizzaDTO(
+        c.tipoSolicitacao,
+        COUNT(c)
+    )
+    FROM Chamado c
+    WHERE c.dataAbertura BETWEEN :inicio AND :fim
+    GROUP BY c.tipoSolicitacao
+""")
+    List<DashboardPizzaDTO> chamadosPorTipoSolicitacao(
+            @Param("inicio") LocalDateTime inicio,
+            @Param("fim") LocalDateTime fim
+    );
 }
 
