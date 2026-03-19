@@ -161,7 +161,7 @@ public class ChamadoController {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
         Chamado chamado;
-        String statusAntigo = null;
+        StatusChamado statusAntigo = null;
 
         if (chamadoForm.getId() != null) {
 
@@ -179,18 +179,19 @@ public class ChamadoController {
                         .orElseThrow(() -> new RuntimeException("Técnico não encontrado"));
             }
 
-            if (!Objects.equals(statusAntigo, chamadoForm.getStatus())) {
+            if (statusAntigo != chamadoForm.getStatus()) {
 
                 HistoricoChamado historico = new HistoricoChamado();
                 historico.setChamado(chamado);
                 historico.setUsuario(usuarioLogado);
                 historico.setDescricaoAlteracao(
-                        "Status alterado de '" + statusAntigo +
-                                "' para '" + chamadoForm.getStatus() + "'"
+                        "Status alterado de '" + statusAntigo.name() +
+                        "' para '" + chamadoForm.getStatus().name() + "'"
                 );
 
                 historicoRepository.save(historico);
             }
+
 
             if (!Objects.equals(prioridadeAntiga, chamadoForm.getPrioridade())) {
 
@@ -247,7 +248,7 @@ public class ChamadoController {
                 chamado.setDataPrevisao(chamadoForm.getDataPrevisao());
             }
 
-            if ("FINALIZADO".equals(chamadoForm.getStatus())
+            if (chamadoForm.getStatus() == StatusChamado.FINALIZADO
                     && chamado.getDataFinalizacao() == null) {
 
                 chamado.setDataFinalizacao(LocalDateTime.now());
@@ -307,8 +308,8 @@ public class ChamadoController {
 
         repository.save(chamado);
 
-        if ("EM_ANDAMENTO".equals(chamado.getStatus())
-                && !"EM_ANDAMENTO".equals(statusAntigo)) {
+        if (chamado.getStatus() == StatusChamado.EM_ANDAMENTO
+        && statusAntigo != StatusChamado.EM_ANDAMENTO) {
 
             System.out.println("Subscriptions: " + PushController.subscriptions.size());
 
@@ -413,7 +414,7 @@ public class ChamadoController {
                             : ""
             );
             row.createCell(2).setCellValue(chamado.getDescricao());
-            row.createCell(3).setCellValue(chamado.getStatus());
+            row.createCell(3).setCellValue(chamado.getStatus().name());
             row.createCell(4).setCellValue(
                     chamado.getPrioridade() != null ? chamado.getPrioridade().name() : ""
             );
@@ -437,12 +438,37 @@ public class ChamadoController {
         }
 
         // Ajustar largura automática
-        for (int i = 0; i <= 8; i++) {
+        for (int i = 0; i <= 9; i++) {
             sheet.autoSizeColumn(i);
         }
 
         workbook.write(response.getOutputStream());
         workbook.close();
+    }
+
+    @GetMapping("/finalizar/{id}")
+    public String telaFinalizar(@PathVariable Long id, Model model) {
+
+        Chamado chamado = repository.findById(id).orElseThrow();
+
+        model.addAttribute("chamado", chamado);
+
+        return "finalizar-chamado";
+    }
+
+    @PostMapping("/finalizar")
+    public String finalizarChamado(@RequestParam Long id,
+                                @RequestParam String solucao) {
+
+        Chamado chamado = repository.findById(id).orElseThrow();
+
+        chamado.setStatus(StatusChamado.FINALIZADO);
+        chamado.setSolucao(solucao);
+        chamado.setDataFinalizacao(LocalDateTime.now());
+
+        repository.save(chamado);
+
+        return "redirect:/chamados";
     }
 
     @GetMapping("/detalhe/{id}")
@@ -457,4 +483,5 @@ public class ChamadoController {
 
         return "detalhe-chamado";
     }
+    
 }

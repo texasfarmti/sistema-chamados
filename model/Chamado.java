@@ -26,8 +26,9 @@ public class Chamado {
     @Column(length = 1000)
     private String descricao;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status = "ABERTO";
+    private StatusChamado status = StatusChamado.ABERTO;
 
     private LocalDateTime dataAbertura;
 
@@ -63,6 +64,9 @@ public class Chamado {
 
     @Transient
     private String corPrioridade;
+
+    @Column(columnDefinition = "TEXT")
+    private String solucao;
 
     public void definirCorPelaEmpresa() {
 
