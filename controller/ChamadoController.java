@@ -457,14 +457,34 @@ public class ChamadoController {
     }
 
     @PostMapping("/finalizar")
-    public String finalizarChamado(@RequestParam Long id,
-                                @RequestParam String solucao) {
+    public String finalizarChamado(
+            @RequestParam Long id,
+            @RequestParam String solucao,
+            Authentication authentication) {
 
-        Chamado chamado = repository.findById(id).orElseThrow();
+        Chamado chamado = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Chamado não encontrado"));
+
+        StatusChamado statusAntigo = chamado.getStatus();
+
+        String username = authentication.getName();
+
+        Usuario usuarioLogado = usuarioRepository
+                .findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
         chamado.setStatus(StatusChamado.FINALIZADO);
         chamado.setSolucao(solucao);
         chamado.setDataFinalizacao(LocalDateTime.now());
+
+        HistoricoChamado historico = new HistoricoChamado();
+        historico.setChamado(chamado);
+        historico.setUsuario(usuarioLogado);
+        historico.setDescricaoAlteracao(
+                "Chamado finalizado. Status de '" + statusAntigo.name() +
+                "' para 'FINALIZADO'");
+
+        historicoRepository.save(historico);
 
         repository.save(chamado);
 
