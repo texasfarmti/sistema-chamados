@@ -20,10 +20,15 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/images/**", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/push/subscribe").permitAll() // LIBERA PUSH
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        .requestMatchers("/videos/**").permitAll()
+                        .requestMatchers("/api/videos/**").permitAll()
+                        .anyRequest().permitAll()
                 )
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/push/subscribe") // IGNORA CSRF
+                .ignoringRequestMatchers(
+                        "/push/subscribe",
+                        "/api/upload"
+                        )
                 )
                 .formLogin(form -> form
                         .loginPage("/login")

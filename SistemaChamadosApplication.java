@@ -9,5 +9,5 @@ public class SistemaChamadosApplication {
     public static void main(String[] args) {
         SpringApplication.run(SistemaChamadosApplication.class, args);
     }
-
+    
 }
