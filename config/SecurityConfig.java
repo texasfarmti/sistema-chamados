@@ -18,7 +18,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/images/**", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/push/subscribe").permitAll() // LIBERA PUSH
+                        .requestMatchers("/push/subscribe").permitAll()
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
                         .requestMatchers("/videos/**").permitAll()
                         .requestMatchers("/api/videos/**").permitAll()
@@ -37,6 +37,9 @@ public class SecurityConfig {
                 )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
+                )
+                .sessionManagement(session -> session
+                    .invalidSessionUrl("/login?expired")
                 );
 
         return http.build();

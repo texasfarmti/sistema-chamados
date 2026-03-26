@@ -152,6 +152,7 @@ public class ChamadoController {
     public String salvar(@ModelAttribute Chamado chamadoForm,
                          @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
                          @RequestParam("arquivo") MultipartFile arquivo,
+                         @RequestParam(value = "novoAndamento", required = false) String novoAndamento,
                          Authentication authentication) throws IOException {
 
         String username = authentication.getName();
@@ -172,6 +173,7 @@ public class ChamadoController {
             Prioridade prioridadeAntiga = chamado.getPrioridade();
             Usuario tecnicoAntigo = chamado.getTecnico();
             LocalDateTime dataPrevisaoAntiga = chamado.getDataPrevisao();
+            String andamentoAntigo = chamado.getAndamentoDescricao();
 
             Usuario tecnicoNovo = null;
             if (tecnicoId != null) {
@@ -238,11 +240,24 @@ public class ChamadoController {
                 historicoRepository.save(historico);
             }
 
+            if (novoAndamento != null && !novoAndamento.trim().isEmpty()) {
+
+                HistoricoChamado historico = new HistoricoChamado();
+                historico.setChamado(chamado);
+                historico.setUsuario(usuarioLogado);
+                historico.setDescricaoAlteracao("Andamento: " + novoAndamento);
+
+                historicoRepository.save(historico);
+
+                chamado.setAndamentoDescricao(novoAndamento);
+            }
+
             chamado.setTipoSolicitacao(chamadoForm.getTipoSolicitacao());
             chamado.setTipoAtendimento(chamadoForm.getTipoAtendimento());
             chamado.setDescricao(chamadoForm.getDescricao());
             chamado.setStatus(chamadoForm.getStatus());
             chamado.setPrioridade(chamadoForm.getPrioridade());
+            chamado.setAndamentoDescricao(chamadoForm.getAndamentoDescricao());
             chamado.setTecnico(tecnicoNovo);
             if (chamadoForm.getDataPrevisao() != null) {
                 chamado.setDataPrevisao(chamadoForm.getDataPrevisao());
@@ -502,6 +517,30 @@ public class ChamadoController {
                 historicoRepository.findByChamadoIdOrderByDataAlteracaoDesc(id));
 
         return "detalhe-chamado";
+    }
+
+    @GetMapping("/acompanhar/{id}")
+    public String acompanharChamado(@PathVariable Long id, Model model) {
+
+    Chamado chamado = repository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Chamado não encontrado"));
+
+    List<HistoricoChamado> historicos = chamado.getHistoricos();
+
+    List<HistoricoChamado> andamentos = historicos.stream()
+            .filter(h -> h.getDescricaoAlteracao() != null &&
+                    h.getDescricaoAlteracao().startsWith("Andamento:"))
+            .sorted(Comparator.comparing(HistoricoChamado::getDataAlteracao).reversed())
+            .toList();
+
+    model.addAttribute("chamado", chamado);
+    model.addAttribute("andamentos", andamentos);
+
+    if (!andamentos.isEmpty()) {
+        model.addAttribute("ultimoAndamento", andamentos.get(0));
+    }
+
+    return "acompanhar"; // ou "chamados/acompanhar"
     }
     
 }

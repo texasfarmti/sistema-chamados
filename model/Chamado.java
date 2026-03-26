@@ -37,7 +37,10 @@ public class Chamado {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime dataPrevisao;
 
-    private String anexo;;
+    private String anexo;
+
+    @Column(columnDefinition = "TEXT")
+    private String andamentoDescricao;
 
     @Enumerated(EnumType.STRING)
     private Prioridade prioridade;
