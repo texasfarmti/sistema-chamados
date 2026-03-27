@@ -2,6 +2,7 @@ package com.bitrx.sistemachamados.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.Set;
 
 
 @Getter
@@ -15,10 +16,15 @@ public class Usuario {
 
     private String username;
     private String password;
-    private String role;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private Set<String> roles;
 
     @Enumerated(EnumType.STRING)
     private Empresa empresa;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<Modulo> modulos;
 
 
 }

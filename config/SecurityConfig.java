@@ -1,5 +1,6 @@
 package com.bitrx.sistemachamados.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -8,38 +9,50 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.bitrx.sistemachamados.security.LoginSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
+    @Autowired
+    private LoginSuccessHandler loginSuccessHandler;
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/images/**", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/push/subscribe").permitAll()
+
+                        .requestMatchers("/selecionar-modulo").authenticated()
+
+                        .requestMatchers("/chamados/**").hasAuthority("MODULO_CHAMADOS")
+                        .requestMatchers("/video/**").hasAuthority("MODULO_ECOMMERCE")
+                        .requestMatchers("/videos/**").hasAuthority("MODULO_ECOMMERCE")
+                        .requestMatchers("/api/videos/**").hasAuthority("MODULO_ECOMMERCE")
+
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
-                        .requestMatchers("/videos/**").permitAll()
-                        .requestMatchers("/api/videos/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf
-                .ignoringRequestMatchers(
-                        "/push/subscribe",
-                        "/api/upload"
+                        .ignoringRequestMatchers(
+                                "/push/subscribe",
+                                "/api/upload"
                         )
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/chamados", true)
+                        .successHandler(loginSuccessHandler)
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout")
                 )
                 .sessionManagement(session -> session
-                    .invalidSessionUrl("/login?expired")
+                        .invalidSessionUrl("/login?expired")
                 );
 
         return http.build();
@@ -49,5 +62,4 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 }

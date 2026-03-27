@@ -357,7 +357,7 @@ public class ChamadoController {
         model.addAttribute("chamado", chamado);
 
         model.addAttribute("tecnicos",
-                usuarioRepository.findByRole("ROLE_TECNICO"));
+            usuarioRepository.findByRolesContaining("ROLE_TECNICO"));
 
         model.addAttribute("historico",
                 historicoRepository.findByChamadoIdOrderByDataAlteracaoDesc(id));

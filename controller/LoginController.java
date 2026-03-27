@@ -10,4 +10,8 @@ public class LoginController {
     public String login() {
         return "login";
     }
+    @GetMapping("/selecionar-modulo")
+    public String selecionarModulo() {
+        return "selecionar-modulo";
+    }
 }

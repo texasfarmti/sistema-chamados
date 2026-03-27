@@ -15,4 +15,8 @@ public class VideoPageController {
     public String listaVideos() {
         return "lista-videos"; 
     }
+    @GetMapping("/ecommerce")
+    public String homeEcommerce() {
+        return "ecommerce-home";
+    }
 }
