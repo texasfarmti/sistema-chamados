@@ -22,7 +22,7 @@ public class SecurityConfig {
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
                         .requestMatchers("/videos/**").permitAll()
                         .requestMatchers("/api/videos/**").permitAll()
-                        .anyRequest().permitAll()
+                        .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf
                 .ignoringRequestMatchers(
