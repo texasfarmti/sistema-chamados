@@ -26,5 +26,7 @@ public class Usuario {
     @Enumerated(EnumType.STRING)
     private Set<Modulo> modulos;
 
+    private int tentativasFalha;
+    private boolean bloqueado;
 
 }

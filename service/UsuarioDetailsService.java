@@ -40,6 +40,7 @@ public class UsuarioDetailsService implements UserDetailsService {
             .username(usuario.getUsername())
             .password(usuario.getPassword())
             .authorities(authorities)
+            .accountLocked(usuario.isBloqueado())
             .build();
     }
 }
