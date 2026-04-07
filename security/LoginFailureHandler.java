@@ -2,12 +2,15 @@ package com.bitrx.sistemachamados.security;
 
 import com.bitrx.sistemachamados.model.Usuario;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
+
+import io.github.bucket4j.Bucket;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
+import com.bitrx.sistemachamados.security.RateLimitService;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -18,6 +21,9 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private RateLimitService rateLimitService;
+
     private static final int MAX_TENTATIVAS = 3;
 
     @Override
@@ -25,6 +31,14 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
                                     HttpServletResponse response,
                                     AuthenticationException exception)
         throws IOException, ServletException {
+
+    String ip = getClientIP(request);
+    Bucket bucket = rateLimitService.resolveBucket(ip);
+
+    if (!bucket.tryConsume(1)) {
+        response.sendRedirect("/login?rateLimit");
+        return;
+    }
 
     String username = request.getParameter("username");
 
@@ -45,7 +59,6 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
             usuario.setBloqueado(true);
             usuarioRepository.save(usuario);
 
-            // 🔥 BLOQUEOU AGORA
             response.sendRedirect("/login?bloqueado");
             return;
         }
@@ -54,5 +67,15 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     }
 
     response.sendRedirect("/login?erro");
+    }
+
+    private String getClientIP(HttpServletRequest request) {
+    String xfHeader = request.getHeader("X-Forwarded-For");
+
+    if (xfHeader == null || xfHeader.isEmpty()) {
+        return request.getRemoteAddr();
+    }
+
+    return xfHeader.split(",")[0].trim();
     }
 }
