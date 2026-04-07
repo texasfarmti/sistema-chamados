@@ -28,14 +28,15 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
 
     @Override
     public void onAuthenticationFailure(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    AuthenticationException exception)
-        throws IOException, ServletException {
+                                HttpServletResponse response,
+                                AuthenticationException exception)
+    throws IOException, ServletException {
 
     String ip = getClientIP(request);
     Bucket bucket = rateLimitService.resolveBucket(ip);
 
     if (!bucket.tryConsume(1)) {
+        System.out.println("IP BLOQUEADO: " + ip);
         response.sendRedirect("/login?rateLimit");
         return;
     }
@@ -44,27 +45,31 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
 
     Optional<Usuario> optional = usuarioRepository.findByUsername(username);
 
-    if (optional.isPresent()) {
-        Usuario usuario = optional.get();
-
-        if (usuario.isBloqueado()) {
-            response.sendRedirect("/login?bloqueado");
-            return;
-        }
-
-        int tentativas = usuario.getTentativasFalha() + 1;
-        usuario.setTentativasFalha(tentativas);
-
-        if (tentativas >= MAX_TENTATIVAS) {
-            usuario.setBloqueado(true);
-            usuarioRepository.save(usuario);
-
-            response.sendRedirect("/login?bloqueado");
-            return;
-        }
-
-        usuarioRepository.save(usuario);
+    if (optional.isEmpty()) {
+        System.out.println("Usuário não encontrado: " + username);
+        response.sendRedirect("/login?erro");
+        return;
     }
+
+    Usuario usuario = optional.get();
+
+    if (usuario.isBloqueado()) {
+        response.sendRedirect("/login?bloqueado");
+        return;
+    }
+
+    int tentativas = usuario.getTentativasFalha() + 1;
+    usuario.setTentativasFalha(tentativas);
+
+    if (tentativas >= MAX_TENTATIVAS) {
+        usuario.setBloqueado(true);
+        usuarioRepository.save(usuario);
+
+        response.sendRedirect("/login?bloqueado");
+        return;
+    }
+
+    usuarioRepository.save(usuario);
 
     response.sendRedirect("/login?erro");
     }

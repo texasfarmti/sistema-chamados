@@ -21,4 +21,8 @@ public class RateLimitService {
     public Bucket resolveBucket(String ip) {
         return buckets.computeIfAbsent(ip, k -> criarNovoBucket());
     }
+
+    public void reset(String ip) {
+    buckets.remove(ip);
+    }
 }

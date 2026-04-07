@@ -58,9 +58,28 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                 )
                 .sessionManagement(session -> session
-                        .invalidSessionUrl("/login?expired")
-                        .maximumSessions(1)
-                        .maxSessionsPreventsLogin(true)
+                .invalidSessionUrl("/login?expired")
+                .maximumSessions(1)
+                .maxSessionsPreventsLogin(false)
+                .and()
+                .sessionFixation().migrateSession()
+                )
+                .headers(headers -> headers
+                .cacheControl(cache -> {})
+                .contentSecurityPolicy(csp -> csp
+                        .policyDirectives(
+                        "default-src 'self'; " +
+                        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                        "img-src 'self' data:; " +
+                        "font-src 'self' https://cdn.jsdelivr.net"
+                        )
+                )
+                .frameOptions(frame -> frame.sameOrigin())
+                .httpStrictTransportSecurity(hsts -> hsts
+                        .includeSubDomains(true)
+                        .maxAgeInSeconds(31536000)
+                        )
                 );
 
         return http.build();
