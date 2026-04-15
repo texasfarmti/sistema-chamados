@@ -46,20 +46,26 @@ public class UsuarioController {
 
     @GetMapping
     public String listarUsuarios(@RequestParam(defaultValue = "0") int page,
-                                 @RequestParam(defaultValue = "10") int size,
-                                 Model model) {
+                             @RequestParam(defaultValue = "10") int size,
+                             @RequestParam(required = false) String search,
+                             Model model) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+    Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
 
-        Page<Usuario> pagina = usuarioRepository.findAll(pageable);
+    Page<Usuario> pagina;
 
-        List<Usuario> usuarios = pagina.getContent();
+    if (search != null && !search.isEmpty()) {
+        pagina = usuarioRepository.findByUsernameContainingIgnoreCase(search, pageable);
+    } else {
+        pagina = usuarioRepository.findAll(pageable);
+    }
 
-        model.addAttribute("usuarios", usuarios);
-        model.addAttribute("paginaAtual", page);
-        model.addAttribute("totalPaginas", pagina.getTotalPages());
-        model.addAttribute("totalItens", pagina.getTotalElements());
+    model.addAttribute("usuarios", pagina.getContent());
+    model.addAttribute("paginaAtual", page);
+    model.addAttribute("totalPaginas", pagina.getTotalPages());
+    model.addAttribute("totalItens", pagina.getTotalElements());
+    model.addAttribute("search", search);
 
-        return "lista-usuarios";
+    return "lista-usuarios";
     }
 }
