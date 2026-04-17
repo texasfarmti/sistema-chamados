@@ -67,12 +67,13 @@ public class SecurityConfig {
                 .headers(headers -> headers
                 .cacheControl(cache -> {})
                 .contentSecurityPolicy(csp -> csp
-                        .policyDirectives(
+                .policyDirectives(
                         "default-src 'self'; " +
+                        "script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net; " +
+                        "worker-src 'self' blob:; " +
                         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
-                        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
-                        "img-src 'self' data:; " +
-                        "font-src 'self' https://cdn.jsdelivr.net"
+                        "img-src 'self' data: blob:; " +
+                        "font-src 'self' https://cdn.jsdelivr.net;"
                         )
                 )
                 .frameOptions(frame -> frame.sameOrigin())
