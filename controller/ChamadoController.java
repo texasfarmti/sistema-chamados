@@ -24,7 +24,6 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.*;
-
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -151,7 +150,7 @@ public class ChamadoController {
     @PostMapping
     public String salvar(@ModelAttribute Chamado chamadoForm,
                          @RequestParam(value = "tecnicoId", required = false) Long tecnicoId,
-                         @RequestParam("arquivo") MultipartFile arquivo,
+                         @RequestParam("arquivo") MultipartFile[] arquivos,
                          @RequestParam(value = "novoAndamento", required = false) String novoAndamento,
                          Authentication authentication) throws IOException {
 
@@ -290,33 +289,42 @@ public class ChamadoController {
             }
         }
 
-        if (!arquivo.isEmpty()) {
-
-            if (arquivo.getSize() > 10_000_000) {
-                throw new RuntimeException("Arquivo muito grande");
-            }
-
-            String contentType = arquivo.getContentType();
-            if (contentType == null ||
-                    (!contentType.startsWith("image/")
-                            && !contentType.equals("application/pdf"))) {
-                throw new RuntimeException("Tipo não permitido");
-            }
-
-            String nomeArquivo = UUID.randomUUID() + "_" + arquivo.getOriginalFilename();
+        if (arquivos != null) {
 
             Path caminho = Paths.get(System.getProperty("user.dir"), "uploads");
             Files.createDirectories(caminho);
 
-            Path arquivoPath = caminho.resolve(nomeArquivo);
+            for (MultipartFile arquivo : arquivos) {
 
-            Files.copy(
-                    arquivo.getInputStream(),
-                    arquivoPath,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
+                if (arquivo.isEmpty()) continue;
 
-            chamado.setAnexo(nomeArquivo);
+                if (arquivo.getSize() > 10_000_000) {
+                    throw new RuntimeException("Arquivo muito grande");
+                }
+
+                String contentType = arquivo.getContentType();
+                if (contentType == null ||
+                        (!contentType.startsWith("image/")
+                                && !contentType.equals("application/pdf"))) {
+                    throw new RuntimeException("Tipo não permitido");
+                }
+
+                String nomeArquivo = UUID.randomUUID() + "_" + arquivo.getOriginalFilename();
+
+                Path arquivoPath = caminho.resolve(nomeArquivo);
+
+                Files.copy(
+                        arquivo.getInputStream(),
+                        arquivoPath,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+
+                Anexo anexo = new Anexo();
+                anexo.setNomeArquivo(nomeArquivo);
+                anexo.setChamado(chamado);
+
+                chamado.getAnexos().add(anexo);
+            }
         }
 
         boolean novoChamado = (chamadoForm.getId() == null);

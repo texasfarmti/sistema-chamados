@@ -37,7 +37,8 @@ public class Chamado {
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm")
     private LocalDateTime dataPrevisao;
 
-    private String anexo;
+    @OneToMany(mappedBy = "chamado", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Anexo> anexos = new ArrayList<>();
 
     @Column(columnDefinition = "TEXT")
     private String andamentoDescricao;
