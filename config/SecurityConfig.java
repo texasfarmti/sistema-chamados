@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/images/**", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/push/subscribe").permitAll()
+                        .requestMatchers("/2fa/**").authenticated()
 
                         .requestMatchers("/selecionar-modulo").authenticated()
 

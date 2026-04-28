@@ -105,6 +105,7 @@ public class UsuarioController {
     } else {
 
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
+        usuario.setTwoFactorEnabled(true);
         usuarioRepository.save(usuario);
     }
 
