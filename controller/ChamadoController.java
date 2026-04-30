@@ -70,6 +70,7 @@ public class ChamadoController {
     public String listar(@RequestParam(required = false) TipoSolicitacao tipo,
                          @RequestParam(defaultValue = "0") int page,
                          @RequestParam(defaultValue = "10") int size,
+                         @RequestParam(required = false) String search,
                          Model model,
                          Authentication authentication) {
 
@@ -89,21 +90,31 @@ public class ChamadoController {
 
         Page<Chamado> pagina;
 
-        if (isAdmin || isTecnico) {
+        if (search != null && !search.isBlank()) {
 
-            if (tipo != null) {
-                pagina = repository.findByTipoSolicitacao(tipo, pageable);
+            if (isAdmin || isTecnico) {
+                pagina = repository.buscarPorDescricaoOuId(search, pageable);
             } else {
-                pagina = repository.findAll(pageable);
+                pagina = repository.buscarPorUsuarioEDescricao(usuarioLogado, search, pageable);
             }
-
         } else {
 
-            if (tipo != null) {
-                pagina = repository
-                        .findByUsuarioAndTipoSolicitacao(usuarioLogado, tipo, pageable);
+            if (isAdmin || isTecnico) {
+
+                if (tipo != null) {
+                    pagina = repository.findByTipoSolicitacao(tipo, pageable);
+                } else {
+                    pagina = repository.findAll(pageable);
+                }
+
             } else {
-                pagina = repository.findByUsuario(usuarioLogado, pageable);
+
+                if (tipo != null) {
+                    pagina = repository
+                            .findByUsuarioAndTipoSolicitacao(usuarioLogado, tipo, pageable);
+                } else {
+                    pagina = repository.findByUsuario(usuarioLogado, pageable);
+                }
             }
         }
 
@@ -127,6 +138,7 @@ public class ChamadoController {
         model.addAttribute("mapaHistorico", mapaHistorico);
         model.addAttribute("tipoSelecionado", tipo);
         model.addAttribute("usuarioLogado", usuarioLogado);
+        model.addAttribute("search", search);
 
         model.addAttribute("paginaAtual", page);
         model.addAttribute("totalPaginas", pagina.getTotalPages());
@@ -357,12 +369,18 @@ public class ChamadoController {
     }
 
     @GetMapping("/editar/{id}")
-    public String editarChamado(@PathVariable Long id, Model model) {
+    public String editarChamado(@PathVariable Long id,
+                                @RequestParam(required = false) Integer page,
+                                @RequestParam(required = false) String tipo, 
+                                Model model) {
 
         Chamado chamado = repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("ID inválido: " + id));
 
         model.addAttribute("chamado", chamado);
+
+        model.addAttribute("page", page);
+        model.addAttribute("tipo", tipo);
 
         model.addAttribute("tecnicos",
             usuarioRepository.findByRolesContaining("ROLE_TECNICO"));

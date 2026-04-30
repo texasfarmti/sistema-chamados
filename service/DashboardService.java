@@ -16,8 +16,8 @@ public class DashboardService {
         this.chamadoRepository = chamadoRepository;
     }
 
-    public List<ChamadosPorDiaDTO> chamadosPorDia(){
-        return chamadoRepository.chamadosPorDia();
+    public List<ChamadosPorDiaDTO> chamadosPorDia(LocalDateTime inicio, LocalDateTime fim){
+        return chamadoRepository.chamadosPorDia(inicio, fim);
     }
 
     public List<DashboardPizzaDTO> tipoAtendimento(LocalDateTime inicio, LocalDateTime fim){

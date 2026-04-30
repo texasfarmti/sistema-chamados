@@ -33,7 +33,7 @@ public class DashboardController {
                 LocalDateTime.now() :
                 LocalDate.parse(fim).atTime(23,59);
 
-        model.addAttribute("linha", service.chamadosPorDia());
+        model.addAttribute("linha", service.chamadosPorDia(dataInicio,dataFim));
         model.addAttribute("pizzaAtendimento", service.tipoAtendimento(dataInicio,dataFim));
         model.addAttribute("pizzaSolicitacao", service.tipoSolicitacao(dataInicio,dataFim));
 

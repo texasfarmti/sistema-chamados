@@ -30,15 +30,44 @@ public interface ChamadoRepository extends JpaRepository<Chamado, Long> {
                                                   Pageable pageable);
 
     @Query("""
+    SELECT c FROM Chamado c
+    WHERE 
+        CAST(c.id AS string) LIKE CONCAT('%', :search, '%')
+
+        OR LOWER(c.descricao) LIKE LOWER(CONCAT('%', :search, '%'))
+
+        OR LOWER(c.tipoAtendimento.nome) LIKE LOWER(CONCAT('%', :search, '%'))
+    """)
+    Page<Chamado> buscarPorDescricaoOuId(@Param("search") String search, Pageable pageable);
+
+    @Query("""
+    SELECT c FROM Chamado c
+    WHERE c.usuario = :usuario
+    AND (
+        LOWER(c.descricao) LIKE LOWER(CONCAT('%', :search, '%'))
+        OR CAST(c.id AS string) LIKE CONCAT('%', :search, '%')
+    )
+    """)
+    Page<Chamado> buscarPorUsuarioEDescricao(
+        @Param("usuario") Usuario usuario,
+        @Param("search") String search,
+        Pageable pageable
+    );
+
+    @Query("""
         SELECT new com.bitrx.sistemachamados.dto.ChamadosPorDiaDTO(
             DATE(c.dataAbertura),
             COUNT(c)
         )
         FROM Chamado c
+        WHERE c.dataAbertura BETWEEN :inicio AND :fim
         GROUP BY DATE(c.dataAbertura)
         ORDER BY DATE(c.dataAbertura)
     """)
-    List<ChamadosPorDiaDTO> chamadosPorDia();
+    List<ChamadosPorDiaDTO> chamadosPorDia(
+        @Param("inicio") LocalDateTime inicio,
+        @Param("fim") LocalDateTime fim
+    );
 
 
     @Query("""
