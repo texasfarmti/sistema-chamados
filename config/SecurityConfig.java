@@ -71,6 +71,8 @@ public class SecurityConfig {
                 .policyDirectives(
                         "default-src 'self'; " +
                         "script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net; " +
+                        "connect-src 'self' https://typebot.io https://viewer.typebot.io; " +
+                        "frame-src 'self' https://typebot.io https://viewer.typebot.io; " +
                         "worker-src 'self' blob:; " +
                         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
                         "img-src 'self' data: blob:; " +
