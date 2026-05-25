@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/video/**").hasAuthority("MODULO_ECOMMERCE")
                         .requestMatchers("/videos/**").hasAuthority("MODULO_ECOMMERCE")
                         .requestMatchers("/api/videos/**").hasAuthority("MODULO_ECOMMERCE")
+                        .requestMatchers("/analise-dados/**").hasAuthority("MODULO_ANALISE_DADOS")
 
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")
 

@@ -74,12 +74,17 @@ private TwoFactorService twoFactorService;
         boolean chamados = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("MODULO_CHAMADOS"));
 
+        boolean analiseDados = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("MODULO_ANALISE_DADOS"));
+
         if (ecommerce && chamados) {
             response.sendRedirect("/selecionar-modulo");
         } else if (ecommerce) {
             response.sendRedirect("/ecommerce");
         } else if (chamados) {
-            response.sendRedirect("/chamados");
+            response.sendRedirect("/chamados"); 
+        } else if (analiseDados) { 
+            response.sendRedirect("/analise-dados");
         } else {
             response.sendRedirect("/login?semacesso");
         }
