@@ -38,4 +38,8 @@ public interface SeparacaoPedidoService {
         BigDecimal valorPedido,
         List<Long> separadorIds
         );
+
+        void pausar(Long id);
+
+        void retomar(Long id);
 }

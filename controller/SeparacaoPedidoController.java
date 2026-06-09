@@ -200,4 +200,24 @@ public class SeparacaoPedidoController {
 
         workbook.close();
         }
+
+        @PostMapping("/pausar/{id}")
+        public String pausar(
+                @PathVariable Long id
+        ) {
+
+                service.pausar(id);
+
+                return "redirect:/separacao";
+        }
+
+        @PostMapping("/retomar/{id}")
+        public String retomar(
+                @PathVariable Long id
+        ) {
+
+                service.retomar(id);
+
+                return "redirect:/separacao";
+        }
 }

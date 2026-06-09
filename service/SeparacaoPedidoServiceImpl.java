@@ -9,11 +9,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.math.RoundingMode;
 import java.util.Map;
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
@@ -143,8 +146,25 @@ public class SeparacaoPedidoServiceImpl
         @Override
         public List<RankingSeparadorDTO> gerarRanking() {
 
+        LocalDate hoje = LocalDate.now();
+
+        LocalDate inicioSemana =
+                hoje.with(DayOfWeek.MONDAY);
+
+        LocalDate fimSemana =
+                hoje.with(DayOfWeek.SUNDAY);
+
+        LocalDateTime inicio =
+                inicioSemana.atStartOfDay();
+
+        LocalDateTime fim =
+                fimSemana.atTime(23, 59, 59);
+
         List<SeparacaoPedido> pedidos =
-                repository.findAll();
+                repository.findByDataInicioBetween(
+                        inicio,
+                        fim
+                );
 
         Map<String, BigDecimal> valores =
                 new HashMap<>();
@@ -171,8 +191,7 @@ public class SeparacaoPedidoServiceImpl
                                         RoundingMode.HALF_UP
                                 );
 
-                for (Separador separador :
-                        pedido.getSeparadores()) {
+                for (Separador separador : pedido.getSeparadores()) {
 
                 valores.merge(
                         separador.getNome(),
@@ -199,5 +218,47 @@ public class SeparacaoPedidoServiceImpl
                         b.getValorTotal()
                                 .compareTo(a.getValorTotal()))
                 .toList();
+        }
+
+        @Override
+        public void pausar(Long id) {
+
+                SeparacaoPedido pedido =
+                        repository.findById(id)
+                                .orElseThrow();
+
+                pedido.setStatus("PAUSADO");
+                pedido.setDataPausa(LocalDateTime.now());
+
+                repository.save(pedido);
+        }
+
+        @Override
+        public void retomar(Long id) {
+
+        SeparacaoPedido pedido =
+                repository.findById(id)
+                        .orElseThrow();
+
+        long segundosParado =
+                Duration.between(
+                        pedido.getDataPausa(),
+                        LocalDateTime.now()
+                ).getSeconds();
+
+        Long segundosAtuais =
+        pedido.getSegundosPausados() != null
+                ? pedido.getSegundosPausados()
+                : 0L;
+
+        pedido.setSegundosPausados(
+                segundosAtuais + segundosParado
+        );
+
+        pedido.setDataPausa(null);
+
+        pedido.setStatus("EM_ANDAMENTO");
+
+        repository.save(pedido);
         }
 }

@@ -8,6 +8,9 @@ import java.time.LocalDateTime;
 
 import java.util.List;
 
+import jakarta.persistence.Transient;
+import java.time.Duration;
+
 @Entity
 @Table(name = "separacao_pedidos")
 @Getter
@@ -38,5 +41,41 @@ public class SeparacaoPedido {
 
     private LocalDateTime dataFim;
 
+    private LocalDateTime dataPausa;
+
+    private Long segundosPausados = 0L;
+
     private String status;
+
+    @Transient
+    public String getTempoSeparacao() {
+
+        LocalDateTime fimCalculo =
+                dataFim != null
+                        ? dataFim
+                        : LocalDateTime.now();
+
+        long segundosTotais =
+                Duration.between(
+                        dataInicio,
+                        fimCalculo
+                ).getSeconds();
+
+        segundosTotais -=
+                segundosPausados != null
+                        ? segundosPausados
+                        : 0;
+
+        long horas =
+                segundosTotais / 3600;
+
+        long minutos =
+                (segundosTotais % 3600) / 60;
+
+        return String.format(
+                "%02dh %02dm",
+                horas,
+                minutos
+        );
+    }
 }
