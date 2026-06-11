@@ -1,54 +1,73 @@
 package com.bitrx.sistemachamados.controller;
 
+import com.bitrx.sistemachamados.dto.RankingSeparadorDTO;
 import com.bitrx.sistemachamados.service.SeparacaoPedidoService;
 
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import java.math.BigDecimal;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import com.bitrx.sistemachamados.dto.RankingSeparadorDTO;
-
-import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/separacao")
 @RequiredArgsConstructor
 public class SeparacaoPedidoController {
 
+    private static final String PERMISSAO_EDITAR_FINALIZADO =
+            "PERMISSAO_EDITAR_SEPARACAO_FINALIZADA";
+
     private final SeparacaoPedidoService service;
 
     @GetMapping
-        public String index(
-                @RequestParam(required = false) String data,
-                Model model
-        ) {
+    public String index(
+            @RequestParam(required = false) String data,
+            Model model,
+            Authentication authentication
+    ) {
+
+        boolean podeEditarFinalizado = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_EDITAR_FINALIZADO));
 
         if (data != null && !data.isBlank()) {
 
-                model.addAttribute(
-                        "pedidos",
-                        service.listarPorData(data)
-                );
+            model.addAttribute(
+                    "pedidos",
+                    service.listarPorData(data)
+            );
+
+            model.addAttribute(
+                    "dataFiltro",
+                    data
+            );
 
         } else {
 
-                model.addAttribute(
-                        "pedidos",
-                        service.listar()
-                );
+            String hoje = LocalDate.now().toString();
+
+            model.addAttribute(
+                    "pedidos",
+                    service.listarPorData(hoje)
+            );
+
+            model.addAttribute(
+                    "dataFiltro",
+                    hoje
+            );
         }
 
         model.addAttribute(
@@ -57,12 +76,12 @@ public class SeparacaoPedidoController {
         );
 
         model.addAttribute(
-                "dataFiltro",
-                data
+                "podeEditarFinalizado",
+                podeEditarFinalizado
         );
 
         return "separacao";
-        }
+    }
 
     @PostMapping("/iniciar")
     public String iniciar(
@@ -91,14 +110,29 @@ public class SeparacaoPedidoController {
     }
 
     @GetMapping("/editar/{id}")
-        public String editar(
-                @PathVariable Long id,
-                Model model
-        ) {
+    public String editar(
+            @PathVariable Long id,
+            Model model,
+            Authentication authentication
+    ) {
+
+        var pedido = service.buscarPorId(id);
+
+        boolean podeEditarFinalizado = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_EDITAR_FINALIZADO));
+
+        if ("FINALIZADO".equals(pedido.getStatus())
+                && !podeEditarFinalizado) {
+
+            return "redirect:/separacao";
+        }
 
         model.addAttribute(
                 "pedido",
-                service.buscarPorId(id)
+                pedido
         );
 
         model.addAttribute(
@@ -107,28 +141,44 @@ public class SeparacaoPedidoController {
         );
 
         return "separacao-editar";
-        }
+    }
 
-        @PostMapping("/editar/{id}")
-        public String salvarEdicao(
-                @PathVariable Long id,
-                @RequestParam String cliente,
-                @RequestParam BigDecimal valorPedido,
-                @RequestParam List<Long> separadorIds
-        ) {
+    @PostMapping("/editar/{id}")
+    public String salvarEdicao(
+            @PathVariable Long id,
+            @RequestParam String cliente,
+            @RequestParam BigDecimal valorPedido,
+            @RequestParam List<Long> separadorIds,
+            Authentication authentication
+    ) {
+
+        var pedido = service.buscarPorId(id);
+
+        boolean podeEditarFinalizado = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_EDITAR_FINALIZADO));
+
+        if ("FINALIZADO".equals(pedido.getStatus())
+                && !podeEditarFinalizado) {
+
+            return "redirect:/separacao";
+        }
 
         service.atualizarPedido(
                 id,
                 cliente,
                 valorPedido,
-                separadorIds
+                separadorIds,
+                podeEditarFinalizado
         );
 
         return "redirect:/separacao";
-        }
+    }
 
-        @GetMapping("/ranking")
-        public String ranking(Model model) {
+    @GetMapping("/ranking")
+    public String ranking(Model model) {
 
         model.addAttribute(
                 "ranking",
@@ -136,12 +186,12 @@ public class SeparacaoPedidoController {
         );
 
         return "separacao-ranking";
-        }
+    }
 
-        @GetMapping("/ranking/excel")
-        public void exportarExcel(
-                HttpServletResponse response
-        ) throws Exception {
+    @GetMapping("/ranking/excel")
+    public void exportarExcel(
+            HttpServletResponse response
+    ) throws Exception {
 
         List<RankingSeparadorDTO> ranking =
                 service.gerarRanking();
@@ -168,21 +218,21 @@ public class SeparacaoPedidoController {
 
         for (RankingSeparadorDTO r : ranking) {
 
-                Row row =
-                        sheet.createRow(linha++);
+            Row row =
+                    sheet.createRow(linha++);
 
-                row.createCell(0)
-                        .setCellValue(r.getNome());
+            row.createCell(0)
+                    .setCellValue(r.getNome());
 
-                row.createCell(1)
-                        .setCellValue(
-                                r.getQuantidadePedidos()
-                        );
+            row.createCell(1)
+                    .setCellValue(
+                            r.getQuantidadePedidos()
+                    );
 
-                row.createCell(2)
-                        .setCellValue(
-                                r.getValorTotal().doubleValue()
-                        );
+            row.createCell(2)
+                    .setCellValue(
+                            r.getValorTotal().doubleValue()
+                    );
         }
 
         response.setContentType(
@@ -199,25 +249,25 @@ public class SeparacaoPedidoController {
         );
 
         workbook.close();
-        }
+    }
 
-        @PostMapping("/pausar/{id}")
-        public String pausar(
-                @PathVariable Long id
-        ) {
+    @PostMapping("/pausar/{id}")
+    public String pausar(
+            @PathVariable Long id
+    ) {
 
-                service.pausar(id);
+        service.pausar(id);
 
-                return "redirect:/separacao";
-        }
+        return "redirect:/separacao";
+    }
 
-        @PostMapping("/retomar/{id}")
-        public String retomar(
-                @PathVariable Long id
-        ) {
+    @PostMapping("/retomar/{id}")
+    public String retomar(
+            @PathVariable Long id
+    ) {
 
-                service.retomar(id);
+        service.retomar(id);
 
-                return "redirect:/separacao";
-        }
+        return "redirect:/separacao";
+    }
 }

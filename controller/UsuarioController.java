@@ -3,6 +3,7 @@ package com.bitrx.sistemachamados.controller;
 import com.bitrx.sistemachamados.model.Usuario;
 import com.bitrx.sistemachamados.model.Empresa;
 import com.bitrx.sistemachamados.model.HistoricoUsuario;
+import com.bitrx.sistemachamados.model.Permissao;
 import com.bitrx.sistemachamados.repository.HistoricoUsuarioRepository;
 import com.bitrx.sistemachamados.repository.UsuarioRepository;
 
@@ -44,6 +45,7 @@ public class UsuarioController {
     public String novoUsuario(Model model) {
         model.addAttribute("usuario", new Usuario());
         model.addAttribute("empresas", Empresa.values());
+        model.addAttribute("permissoes",Permissao.values());
         return "form-usuario";
     }
 
@@ -90,6 +92,18 @@ public class UsuarioController {
                     usuarioLogado);
         }
 
+        if (!Objects.equals(
+                existente.getPermissoes(), usuario.getPermissoes())) {
+            salvarHistorico(
+                existente,
+                "Permissões alteradas de '" +
+                existente.getPermissoes() +
+                "' para '" +
+                usuario.getPermissoes() + "'",
+                usuarioLogado
+            );
+        }
+
         if (usuario.getPassword() != null && !usuario.getPassword().isEmpty()) {
             existente.setPassword(passwordEncoder.encode(usuario.getPassword()));
             salvarHistorico(existente, "Senha alterada", usuarioLogado);
@@ -99,6 +113,7 @@ public class UsuarioController {
         existente.setEmpresa(usuario.getEmpresa());
         existente.setRoles(usuario.getRoles());
         existente.setModulos(usuario.getModulos());
+        existente.setPermissoes(usuario.getPermissoes());
 
         usuarioRepository.save(existente);
 
@@ -149,6 +164,7 @@ public class UsuarioController {
 
     @GetMapping("/editar/{id}")
     public String editarUsuario(@PathVariable Long id, Model model) {
+    model.addAttribute("permissoes",Permissao.values());
 
     Usuario usuario = usuarioRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));

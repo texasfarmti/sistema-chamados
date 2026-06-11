@@ -126,12 +126,21 @@ public class SeparacaoPedidoServiceImpl
                 Long pedidoId,
                 String cliente,
                 BigDecimal valorPedido,
-                List<Long> separadorIds
+                List<Long> separadorIds,
+                boolean podeEditarFinalizado
         ) {
 
         SeparacaoPedido pedido =
                 repository.findById(pedidoId)
                         .orElseThrow();
+
+        if ("FINALIZADO".equals(pedido.getStatus())
+                && !podeEditarFinalizado) {
+
+                throw new RuntimeException(
+                        "Você não possui permissão para editar pedidos finalizados."
+                );
+        }
 
         List<Separador> separadores =
                 separadorRepository.findAllById(separadorIds);

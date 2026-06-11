@@ -36,7 +36,8 @@ public interface SeparacaoPedidoService {
         Long pedidoId,
         String cliente,
         BigDecimal valorPedido,
-        List<Long> separadorIds
+        List<Long> separadorIds,
+        boolean podeEditarFinalizado
         );
 
         void pausar(Long id);

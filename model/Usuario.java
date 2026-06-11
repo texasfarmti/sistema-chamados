@@ -33,4 +33,8 @@ public class Usuario {
     private String secret2FA;
     private Boolean twoFactorEnabled = false;
     private LocalDateTime ultimo2FAVerificado;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    private Set<Permissao> permissoes;
 }

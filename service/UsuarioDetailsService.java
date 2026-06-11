@@ -35,6 +35,18 @@ public class UsuarioDetailsService implements UserDetailsService {
         );
     }
 
+    if (usuario.getPermissoes() != null) {
+
+        usuario.getPermissoes().forEach(permissao ->
+
+                authorities.add(
+                new SimpleGrantedAuthority(
+                        "PERMISSAO_" + permissao.name()
+                )
+                )
+        );
+        }
+
     return User.builder()
             .username(usuario.getUsername())
             .password(usuario.getPassword())
