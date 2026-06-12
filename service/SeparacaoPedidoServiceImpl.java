@@ -270,4 +270,10 @@ public class SeparacaoPedidoServiceImpl
 
         repository.save(pedido);
         }
+
+        @Override
+        public void excluir(Long id) {
+
+                repository.deleteById(id);
+        }
 }

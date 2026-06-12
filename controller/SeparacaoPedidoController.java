@@ -28,6 +28,9 @@ public class SeparacaoPedidoController {
     private static final String PERMISSAO_EDITAR_FINALIZADO =
             "PERMISSAO_EDITAR_SEPARACAO_FINALIZADA";
 
+        private static final String PERMISSAO_EXCLUIR_PEDIDO =
+        "PERMISSAO_EXCLUIR_PEDIDO";
+
     private final SeparacaoPedidoService service;
 
     @GetMapping
@@ -42,6 +45,13 @@ public class SeparacaoPedidoController {
                 .anyMatch(a ->
                         a.getAuthority()
                                 .equals(PERMISSAO_EDITAR_FINALIZADO));
+
+
+        boolean podeExcluirPedido = authentication.getAuthorities()
+        .stream()
+        .anyMatch(a ->
+                a.getAuthority()
+                        .equals(PERMISSAO_EXCLUIR_PEDIDO));
 
         if (data != null && !data.isBlank()) {
 
@@ -78,6 +88,11 @@ public class SeparacaoPedidoController {
         model.addAttribute(
                 "podeEditarFinalizado",
                 podeEditarFinalizado
+        );
+
+        model.addAttribute(
+                "podeExcluirPedido",
+                podeExcluirPedido
         );
 
         return "separacao";
@@ -270,4 +285,25 @@ public class SeparacaoPedidoController {
 
         return "redirect:/separacao";
     }
+
+    @PostMapping("/excluir/{id}")
+        public String excluir(
+                @PathVariable Long id,
+                Authentication authentication
+        ) {
+
+        boolean podeExcluirPedido = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_EXCLUIR_PEDIDO));
+
+        if (!podeExcluirPedido) {
+                return "redirect:/separacao";
+        }
+
+        service.excluir(id);
+
+        return "redirect:/separacao";
+        }
 }

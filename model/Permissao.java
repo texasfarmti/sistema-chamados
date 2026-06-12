@@ -4,7 +4,7 @@ public enum Permissao {
 
     EDITAR_SEPARACAO_FINALIZADA,
 
-    EXCLUIR_CHAMADO,
+    EXCLUIR_PEDIDO,
 
     GERENCIAR_USUARIOS
 

@@ -43,4 +43,6 @@ public interface SeparacaoPedidoService {
         void pausar(Long id);
 
         void retomar(Long id);
+
+        void excluir(Long id);
 }
