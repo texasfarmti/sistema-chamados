@@ -23,7 +23,10 @@ public interface SeparacaoPedidoService {
 
     List<Separador> listarSeparadores();
 
-    List<RankingSeparadorDTO> gerarRanking();
+    List<RankingSeparadorDTO> gerarRanking(
+        String dataInicio,
+        String dataFim
+        );
 
     SeparacaoPedido buscarPorId(Long id);
 

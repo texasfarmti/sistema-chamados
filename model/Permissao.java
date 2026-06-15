@@ -6,6 +6,6 @@ public enum Permissao {
 
     EXCLUIR_PEDIDO,
 
-    GERENCIAR_USUARIOS
+    VERIFICA_RANKING
 
 }

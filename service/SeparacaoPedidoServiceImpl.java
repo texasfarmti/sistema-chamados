@@ -153,21 +153,33 @@ public class SeparacaoPedidoServiceImpl
         }
 
         @Override
-        public List<RankingSeparadorDTO> gerarRanking() {
+        public List<RankingSeparadorDTO> gerarRanking(
+                String dataInicio,
+                String dataFim
+        ) {
 
-        LocalDate hoje = LocalDate.now();
+        LocalDateTime inicio;
+        LocalDateTime fim;
 
-        LocalDate inicioSemana =
-                hoje.with(DayOfWeek.MONDAY);
+        if (dataInicio != null && !dataInicio.isBlank()
+                && dataFim != null && !dataFim.isBlank()) {
 
-        LocalDate fimSemana =
-                hoje.with(DayOfWeek.SUNDAY);
+                inicio = LocalDate.parse(dataInicio)
+                        .atStartOfDay();
 
-        LocalDateTime inicio =
-                inicioSemana.atStartOfDay();
+                fim = LocalDate.parse(dataFim)
+                        .atTime(23, 59, 59);
 
-        LocalDateTime fim =
-                fimSemana.atTime(23, 59, 59);
+        } else {
+
+                LocalDate hoje = LocalDate.now();
+
+                inicio = hoje.with(DayOfWeek.MONDAY)
+                        .atStartOfDay();
+
+                fim = hoje.with(DayOfWeek.SUNDAY)
+                        .atTime(23, 59, 59);
+        }
 
         List<SeparacaoPedido> pedidos =
                 repository.findByDataInicioBetween(
@@ -186,8 +198,8 @@ public class SeparacaoPedidoServiceImpl
                 if (pedido.getValorPedido() == null)
                 continue;
 
-                if (pedido.getSeparadores() == null ||
-                pedido.getSeparadores().isEmpty())
+                if (pedido.getSeparadores() == null
+                        || pedido.getSeparadores().isEmpty())
                 continue;
 
                 BigDecimal valorPorSeparador =

@@ -25,11 +25,14 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class SeparacaoPedidoController {
 
-    private static final String PERMISSAO_EDITAR_FINALIZADO =
-            "PERMISSAO_EDITAR_SEPARACAO_FINALIZADA";
+        private static final String PERMISSAO_EDITAR_FINALIZADO =
+        "PERMISSAO_EDITAR_SEPARACAO_FINALIZADA";
 
         private static final String PERMISSAO_EXCLUIR_PEDIDO =
         "PERMISSAO_EXCLUIR_PEDIDO";
+
+        private static final String PERMISSAO_VERIFICA_RANKING =
+        "PERMISSAO_VERIFICA_RANKING";
 
     private final SeparacaoPedidoService service;
 
@@ -46,12 +49,17 @@ public class SeparacaoPedidoController {
                         a.getAuthority()
                                 .equals(PERMISSAO_EDITAR_FINALIZADO));
 
-
         boolean podeExcluirPedido = authentication.getAuthorities()
         .stream()
         .anyMatch(a ->
                 a.getAuthority()
                         .equals(PERMISSAO_EXCLUIR_PEDIDO));
+
+        boolean podeVerRanking = authentication.getAuthorities()
+        .stream()
+        .anyMatch(a ->
+                a.getAuthority()
+                        .equals(PERMISSAO_VERIFICA_RANKING));
 
         if (data != null && !data.isBlank()) {
 
@@ -95,6 +103,11 @@ public class SeparacaoPedidoController {
                 podeExcluirPedido
         );
 
+        model.addAttribute(
+                "podeVerRanking",
+                podeVerRanking
+        );
+
         return "separacao";
     }
 
@@ -127,6 +140,7 @@ public class SeparacaoPedidoController {
     @GetMapping("/editar/{id}")
     public String editar(
             @PathVariable Long id,
+            @RequestParam(required = false) String data,
             Model model,
             Authentication authentication
     ) {
@@ -145,15 +159,11 @@ public class SeparacaoPedidoController {
             return "redirect:/separacao";
         }
 
-        model.addAttribute(
-                "pedido",
-                pedido
-        );
+        model.addAttribute("pedido", pedido);
 
-        model.addAttribute(
-                "separadores",
-                service.listarSeparadores()
-        );
+        model.addAttribute("separadores",service.listarSeparadores());
+
+        model.addAttribute("dataFiltro", data);
 
         return "separacao-editar";
     }
@@ -164,6 +174,7 @@ public class SeparacaoPedidoController {
             @RequestParam String cliente,
             @RequestParam BigDecimal valorPedido,
             @RequestParam List<Long> separadorIds,
+            @RequestParam(required = false) String data,
             Authentication authentication
     ) {
 
@@ -189,27 +200,53 @@ public class SeparacaoPedidoController {
                 podeEditarFinalizado
         );
 
+        if (data != null && !data.isBlank()) {
+        return "redirect:/separacao?data=" + data;
+        }
+
         return "redirect:/separacao";
     }
 
     @GetMapping("/ranking")
-    public String ranking(Model model) {
+        public String ranking(
+                @RequestParam(required = false) String dataInicio,
+                @RequestParam(required = false) String dataFim,
+                Model model
+        ) {
 
         model.addAttribute(
                 "ranking",
-                service.gerarRanking()
+                service.gerarRanking(
+                        dataInicio,
+                        dataFim
+                )
+        );
+
+        model.addAttribute(
+                "dataInicio",
+                dataInicio
+        );
+
+        model.addAttribute(
+                "dataFim",
+                dataFim
         );
 
         return "separacao-ranking";
-    }
+        }
 
     @GetMapping("/ranking/excel")
     public void exportarExcel(
-            HttpServletResponse response
+        @RequestParam(required = false) String dataInicio,
+        @RequestParam(required = false) String dataFim,
+        HttpServletResponse response
     ) throws Exception {
 
         List<RankingSeparadorDTO> ranking =
-                service.gerarRanking();
+        service.gerarRanking(
+                dataInicio,
+                dataFim
+        );
 
         Workbook workbook =
                 new XSSFWorkbook();
