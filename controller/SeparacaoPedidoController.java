@@ -304,24 +304,34 @@ public class SeparacaoPedidoController {
     }
 
     @PostMapping("/pausar/{id}")
-    public String pausar(
-            @PathVariable Long id
-    ) {
+        public String pausar(
+                @PathVariable Long id,
+                @RequestParam(required = false) String data
+        ) {
 
         service.pausar(id);
 
+        if (data != null && !data.isBlank()) {
+                return "redirect:/separacao?data=" + data;
+        }
+
         return "redirect:/separacao";
-    }
+        }
 
     @PostMapping("/retomar/{id}")
-    public String retomar(
-            @PathVariable Long id
-    ) {
+        public String retomar(
+                @PathVariable Long id,
+                @RequestParam(required = false) String data
+        ) {
 
         service.retomar(id);
 
+        if (data != null && !data.isBlank()) {
+                return "redirect:/separacao?data=" + data;
+        }
+
         return "redirect:/separacao";
-    }
+        }
 
     @PostMapping("/excluir/{id}")
         public String excluir(
