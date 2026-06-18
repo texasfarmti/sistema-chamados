@@ -48,4 +48,10 @@ public interface SeparacaoPedidoService {
         void retomar(Long id);
 
         void excluir(Long id);
+
+        List<SeparacaoPedido> listarPorFiltro(
+                String data,
+                String cliente,
+                String ordenarPor
+        );
 }

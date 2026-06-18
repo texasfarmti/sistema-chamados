@@ -36,12 +36,14 @@ public class SeparacaoPedidoController {
 
     private final SeparacaoPedidoService service;
 
-    @GetMapping
-    public String index(
-            @RequestParam(required = false) String data,
-            Model model,
-            Authentication authentication
-    ) {
+        @GetMapping
+        public String index(
+                @RequestParam(required = false) String data,
+                @RequestParam(required = false) String cliente,
+                @RequestParam(required = false, defaultValue = "dataInicio") String ordenarPor,
+                Model model,
+                Authentication authentication
+        ) {
 
         boolean podeEditarFinalizado = authentication.getAuthorities()
                 .stream()
@@ -61,52 +63,30 @@ public class SeparacaoPedidoController {
                 a.getAuthority()
                         .equals(PERMISSAO_VERIFICA_RANKING));
 
-        if (data != null && !data.isBlank()) {
-
-            model.addAttribute(
-                    "pedidos",
-                    service.listarPorData(data)
-            );
-
-            model.addAttribute(
-                    "dataFiltro",
-                    data
-            );
-
-        } else {
-
-            String hoje = LocalDate.now().toString();
-
-            model.addAttribute(
-                    "pedidos",
-                    service.listarPorData(hoje)
-            );
-
-            model.addAttribute(
-                    "dataFiltro",
-                    hoje
-            );
+        if (data == null || data.isBlank()) {
+        data = LocalDate.now().toString();
         }
 
         model.addAttribute(
-                "separadores",
-                service.listarSeparadores()
+                "pedidos",
+                service.listarPorFiltro(
+                        data,
+                        cliente,
+                        ordenarPor
+                )
         );
 
-        model.addAttribute(
-                "podeEditarFinalizado",
-                podeEditarFinalizado
-        );
+        model.addAttribute("dataFiltro", data);
+        model.addAttribute("clienteFiltro", cliente);
+        model.addAttribute("ordenarPor", ordenarPor);
 
-        model.addAttribute(
-                "podeExcluirPedido",
-                podeExcluirPedido
-        );
-
-        model.addAttribute(
-                "podeVerRanking",
-                podeVerRanking
-        );
+        model.addAttribute("separadores", service.listarSeparadores());
+        model.addAttribute("podeEditarFinalizado", podeEditarFinalizado);
+        model.addAttribute("podeExcluirPedido", podeExcluirPedido);
+        model.addAttribute("podeVerRanking", podeVerRanking);
+        model.addAttribute("dataFiltro", data);
+        model.addAttribute("clienteFiltro", cliente);
+        model.addAttribute("ordenarPor", ordenarPor);
 
         return "separacao";
     }

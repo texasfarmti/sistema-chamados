@@ -288,4 +288,48 @@ public class SeparacaoPedidoServiceImpl
 
                 repository.deleteById(id);
         }
+
+        @Override
+        public List<SeparacaoPedido> listarPorFiltro(
+                String data,
+                String cliente,
+                String ordenarPor
+        ) {
+
+        LocalDateTime inicio =
+                LocalDate.parse(data).atStartOfDay();
+
+        LocalDateTime fim =
+                LocalDate.parse(data).atTime(23,59,59);
+
+        List<SeparacaoPedido> pedidos =
+                repository.findByDataInicioBetween(
+                        inicio,
+                        fim
+                );
+
+        if (cliente != null && !cliente.isBlank()) {
+
+                pedidos = pedidos.stream()
+                        .filter(p ->
+                                p.getCliente()
+                                        .toLowerCase()
+                                        .contains(cliente.toLowerCase())
+                        )
+                        .toList();
+        }
+
+        if ("cliente".equals(ordenarPor)) {
+
+                pedidos = pedidos.stream()
+                        .sorted((a,b) ->
+                                a.getCliente()
+                                        .compareToIgnoreCase(
+                                                b.getCliente()
+                                        ))
+                        .toList();
+        }
+
+        return pedidos;
+        }
 }
