@@ -52,6 +52,7 @@ public interface SeparacaoPedidoService {
         List<SeparacaoPedido> listarPorFiltro(
                 String data,
                 String cliente,
+                Long separadorId,
                 String ordenarPor
         );
 }

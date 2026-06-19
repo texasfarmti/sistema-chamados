@@ -293,6 +293,7 @@ public class SeparacaoPedidoServiceImpl
         public List<SeparacaoPedido> listarPorFiltro(
                 String data,
                 String cliente,
+                Long separadorId,
                 String ordenarPor
         ) {
 
@@ -318,6 +319,20 @@ public class SeparacaoPedidoServiceImpl
                         )
                         .toList();
         }
+
+        if (separadorId != null) {
+
+                Long finalSeparadorId = separadorId;
+
+                pedidos = pedidos.stream()
+                        .filter(p -> p.getSeparadores()
+                                .stream()
+                                .anyMatch(s ->
+                                        s.getId().equals(finalSeparadorId)
+                                )
+                        )
+                        .toList();
+                }
 
         if ("cliente".equals(ordenarPor)) {
 

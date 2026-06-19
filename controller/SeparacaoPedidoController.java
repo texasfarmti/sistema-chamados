@@ -40,6 +40,7 @@ public class SeparacaoPedidoController {
         public String index(
                 @RequestParam(required = false) String data,
                 @RequestParam(required = false) String cliente,
+                @RequestParam(required = false) Long separadorId,
                 @RequestParam(required = false, defaultValue = "dataInicio") String ordenarPor,
                 Model model,
                 Authentication authentication
@@ -72,6 +73,7 @@ public class SeparacaoPedidoController {
                 service.listarPorFiltro(
                         data,
                         cliente,
+                        separadorId,
                         ordenarPor
                 )
         );
@@ -79,7 +81,7 @@ public class SeparacaoPedidoController {
         model.addAttribute("dataFiltro", data);
         model.addAttribute("clienteFiltro", cliente);
         model.addAttribute("ordenarPor", ordenarPor);
-
+        model.addAttribute("separadorFiltro", separadorId);
         model.addAttribute("separadores", service.listarSeparadores());
         model.addAttribute("podeEditarFinalizado", podeEditarFinalizado);
         model.addAttribute("podeExcluirPedido", podeExcluirPedido);
