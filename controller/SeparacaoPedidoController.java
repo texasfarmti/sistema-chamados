@@ -110,14 +110,19 @@ public class SeparacaoPedidoController {
     }
 
     @PostMapping("/finalizar/{id}")
-    public String finalizar(
-            @PathVariable Long id
-    ) {
+        public String finalizar(
+                @PathVariable Long id,
+                @RequestParam(required = false) String data
+        ) {
 
         service.finalizar(id);
 
+        if (data != null && !data.isBlank()) {
+                return "redirect:/separacao?data=" + data;
+        }
+
         return "redirect:/separacao";
-    }
+        }
 
     @GetMapping("/editar/{id}")
     public String editar(
