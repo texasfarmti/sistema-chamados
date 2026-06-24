@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Texas Farm - Histórico do Usuário</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(196, 0, 0, 0.2);
+        }
+
+        .titulo-texas {
+            color: #c40000;
+            font-weight: 600;
+        }
+
+        .btn-texas {
+            background-color: #c40000;
+            color: white;
+            border: none;
+        }
+
+        .btn-texas:hover {
+            background-color: #a00000;
+            color: white;
+        }
+
+        table {
+            background-color: #111;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: #000;
+            color: #c40000;
+        }
+
+        tbody tr:hover {
+            background-color: #1f1f1f;
+            transition: 0.2s;
+        }
+
+        .info-label {
+            color: #c40000;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+
+            .table {
+                font-size: 13px;
+            }
+
+            .table thead {
+                display: none;
+            }
+
+            .table tbody tr {
+                display: block;
+                margin-bottom: 12px;
+                background: #111;
+                padding: 10px;
+                border-radius: 8px;
+            }
+
+            .table tbody td {
+                display: flex !important;
+                justify-content: space-between;
+                padding: 6px 0;
+                border: none;
+            }
+
+            .table tbody td::before {
+                content: attr(data-label);
+                font-weight: bold;
+                color: #c40000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <!-- CARD PRINCIPAL -->
+    <div class="card-texas mb-4">
+
+        <h3 class="titulo-texas mb-4">Histórico do Usuário</h3>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <span class="info-label">Usuário:</span>
+                <span th:text="${usuario.username}"></span>
+            </div>
+
+            <div class="col-md-6">
+                <span class="info-label">Empresa:</span>
+                <span th:text="${usuario.empresa}"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <span class="info-label">Permissões:</span>
+                <span th:each="r : ${usuario.roles}"
+                      class="badge bg-danger me-1"
+                      th:text="${r}">
+                </span>
+            </div>
+
+            <div class="col-md-6">
+                <span class="info-label">Módulos:</span>
+                <span th:each="m : ${usuario.modulos}"
+                      class="badge bg-primary me-1"
+                      th:text="${m}">
+                </span>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/usuarios}" class="btn btn-texas">
+                ← Voltar
+            </a>
+        </div>
+
+    </div>
+
+    <!-- CARD HISTÓRICO -->
+    <div class="card-texas">
+
+        <h5 class="titulo-texas mb-3">Histórico de Alterações</h5>
+
+        <table class="table table-dark table-sm align-middle">
+            <thead>
+            <tr>
+                <th>Data</th>
+                <th>Responsável</th>
+                <th>Alteração</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="h : ${historicos}">
+
+                <td data-label="Data"
+                    th:text="${#temporals.format(h.dataAlteracao,'dd/MM/yyyy HH:mm')}">
+                </td>
+
+                <td data-label="Responsável"
+                    th:text="${h.responsavel.username}">
+                </td>
+
+                <td data-label="Alteração"
+                    th:text="${h.descricao}">
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(historicos)}">
+                <td colspan="3" class="text-center text-muted">
+                    Nenhuma alteração registrada
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+<div th:replace="fragments/chatbot :: chatbot"></div>
+
+</body>
+</html>

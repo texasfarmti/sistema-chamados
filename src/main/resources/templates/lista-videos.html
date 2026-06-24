@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Texas Farm - Consultar Vídeos</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #0f0f0f;
+            color: #ffffff;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-height: 100vh;
+            background-color: #1a1a1a;
+            padding: 20px;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.4);
+            float: left;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-sidebar {
+            height: 60px;
+            margin-bottom: 10px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: #ccc;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: #c40000;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .logout {
+            margin-top: 40px;
+            background-color: #330000;
+        }
+
+        .content {
+            margin-left: 270px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(196,0,0,0.2);
+            max-width: 800px;
+            margin: auto;
+        }
+
+        input {
+            padding: 12px;
+            width: 250px;
+            border-radius: 8px;
+            border: none;
+            background: #1e293b;
+            color: white;
+            margin-right: 10px;
+        }
+
+        button, .btn-voltar, .btn-novo {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            margin-right: 10px;
+            text-decoration: none;
+        }
+
+        button {
+            background-color: #38bdf8;
+        }
+
+        button:hover {
+            background-color: #0ea5e9;
+        }
+
+        .btn-voltar {
+            background-color: #0d6efd;
+        }
+
+        .btn-voltar:hover {
+            background-color: #0b5ed7;
+        }
+
+        .btn-novo {
+            background-color: #ef4444;
+        }
+
+        .btn-novo:hover {
+            background-color: #dc2626;
+        }
+
+        .videos {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .video-card {
+            background: #020617;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        video {
+            border-radius: 8px;
+            border: 2px solid #38bdf8;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .download-btn {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #22c55e;
+            color: black;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .empty {
+            margin-top: 20px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .content {
+                margin-left: 0;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="content">
+    <div class="card-texas">
+        <h2>Consulta de Vídeos</h2>
+
+        <!-- Botões de navegação -->
+        <a th:href="@{/ecommerce}" class="btn-voltar">← Voltar</a>
+        <a th:href="@{/video/novo}" class="btn-novo">🎬 Novo Vídeo</a>
+
+        <div class="mt-3">
+            <input type="text" id="orderId" placeholder="Digite o pedido">
+            <button onclick="buscar()">Buscar</button>
+        </div>
+
+        <div id="resultado" class="videos"></div>
+    </div>
+</div>
+
+<script>
+async function buscar() {
+    const orderId = document.getElementById("orderId").value;
+    const response = await fetch(`/api/videos/${orderId}`);
+    const data = await response.json();
+
+    const div = document.getElementById("resultado");
+    div.innerHTML = "";
+
+    if (data.length === 0) {
+        div.innerHTML = "<div class='empty'>Nenhum vídeo encontrado</div>";
+        return;
+    }
+
+    data.forEach(video => {
+        const card = document.createElement("div");
+        card.className = "video-card";
+
+        const videoElement = document.createElement("video");
+        videoElement.src = "/" + video.filePath;
+        videoElement.controls = true;
+        card.appendChild(videoElement);
+
+        const downloadBtn = document.createElement("a");
+        downloadBtn.href = "/" + video.filePath;
+        downloadBtn.download = video.orderId + ".webm";
+        downloadBtn.className = "download-btn";
+        downloadBtn.innerText = "Download";
+
+        card.appendChild(downloadBtn);
+        div.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>

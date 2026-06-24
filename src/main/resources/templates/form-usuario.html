@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Texas Farm - Novo Usuário</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #0f0f0f;
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 0 25px rgba(196, 0, 0, 0.2);
+        }
+
+        .titulo-texas {
+            color: #c40000;
+            font-weight: bold;
+        }
+
+        .btn-texas {
+            background-color: #c40000;
+            color: white;
+            border: none;
+        }
+
+        .btn-texas:hover {
+            background-color: #a00000;
+            color: white;
+        }
+
+        .btn-voltar {
+            background-color: #333;
+            color: white;
+            border: none;
+        }
+
+        .btn-voltar:hover {
+            background-color: #444;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: #111;
+            border: 1px solid #333;
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #111;
+            border-color: #c40000;
+            box-shadow: none;
+            color: white;
+        }
+
+        label {
+            color: #ccc;
+        }
+
+        @media (max-width: 576px) {
+
+            .card-texas {
+                padding: 25px;
+            }
+
+            .titulo-texas {
+                font-size: 22px;
+            }
+
+            .btn-voltar,
+            .btn-texas {
+                width: 48%;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container d-flex justify-content-center align-items-center px-3" style="min-height: 100vh;">
+
+    <div class="card-texas col-12 col-sm-10 col-md-6 col-lg-5">
+
+        <h2 class="text-center titulo-texas mb-4">👤 Cadastrar Usuário</h2>
+
+        <form th:action="@{/usuarios}" th:object="${usuario}" method="post">
+
+            <input type="hidden" th:field="*{id}">
+
+            <div class="mb-3">
+                <label class="form-label">Nome do Usuário</label>
+                <input type="text"
+                       class="form-control"
+                       th:field="*{username}"
+                       placeholder="Deixe em branco para não alterar"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <input type="password"
+                       class="form-control"
+                       th:field="*{password}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Empresa</label>
+                <select class="form-select" th:field="*{empresa}" required>
+                    <option value="">Selecione...</option>
+                    <option th:each="emp : ${empresas}"
+                            th:value="${emp}"
+                            th:text="${emp}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Permissões</label>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="ROLE_USER"
+                        th:field="*{roles}">
+                    <label class="form-check-label">Usuário</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="ROLE_ADMIN"
+                        th:field="*{roles}">
+                    <label class="form-check-label">Administrador</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="ROLE_TECNICO"
+                        th:field="*{roles}">
+                    <label class="form-check-label">Técnico</label>
+                </div>
+
+            </div>
+
+            <div class="mb-4">
+
+    <label class="form-label">
+        Permissões Especiais
+    </label>
+
+    <div class="form-check">
+
+        <input class="form-check-input"
+               type="checkbox"
+               value="EDITAR_SEPARACAO_FINALIZADA"
+               th:field="*{permissoes}">
+
+        <label class="form-check-label">
+            🔓 Editar Separações Finalizadas
+        </label>
+
+    </div>
+
+        <div class="form-check">
+
+            <input class="form-check-input"
+                type="checkbox"
+                value="EXCLUIR_PEDIDO"
+                th:field="*{permissoes}">
+
+            <label class="form-check-label">
+                🗑️ Excluir Pedidos
+            </label>
+
+        </div>
+
+        <div class="form-check">
+
+            <input class="form-check-input"
+                type="checkbox"
+                value="VERIFICA_RANKING"
+                th:field="*{permissoes}">
+
+            <label class="form-check-label">
+                👥 Verificar Ranking
+            </label>
+
+        </div>
+
+    </div>
+
+            <div class="mb-4">
+                <label class="form-label">Módulos de acesso</label>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="CHAMADOS"
+                        th:field="*{modulos}">
+                    <label class="form-check-label">📋 Chamados</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="ECOMMERCE"
+                        th:field="*{modulos}">
+                    <label class="form-check-label">📦 E-commerce</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="ANALISE_DADOS"
+                        th:field="*{modulos}">
+                    <label class="form-check-label">📊 Análise de Dados</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="SEPARACAO"
+                        th:field="*{modulos}">
+                    <label class="form-check-label">📦 Separação de Pedidos</label>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/chamados}" class="btn btn-voltar px-4">Voltar</a>
+                <button type="submit" class="btn btn-texas px-4">Salvar</button>
+            </div>
+
+        </form>
+
+    </div>
+
+<div th:replace="fragments/chatbot :: chatbot"></div>
+
+</body>
+</html>

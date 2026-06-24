@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <title>Texas Farm - Editar Chamado</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+  <style>
+    body {
+      background-color: #0f0f0f;
+      min-height: 100vh;
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card-texas {
+      background-color: #1a1a1a;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 0 25px rgba(196, 0, 0, 0.2);
+    }
+
+    .titulo-texas {
+      color: #c40000;
+      font-weight: bold;
+    }
+
+    .btn-texas {
+      background-color: #c40000;
+      color: white;
+      border: none;
+    }
+
+    .btn-texas:hover {
+      background-color: #a00000;
+    }
+
+    .btn-voltar {
+      background-color: #333;
+      color: white;
+      border: none;
+    }
+
+    .btn-voltar:hover {
+      background-color: #444;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: #111;
+      border: 1px solid #333;
+      color: white;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: #c40000;
+      box-shadow: none;
+    }
+
+    label {
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    .section-title {
+      color: #c40000;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .card-texas {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container py-4 d-flex justify-content-center">
+
+  <div class="card-texas col-lg-8 col-md-10">
+
+    <h2 class="text-center titulo-texas mb-4">✏ Editar Chamado</h2>
+
+    <form th:action="@{/chamados}"
+          th:object="${chamado}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <input type="hidden" th:field="*{id}" />
+
+      <!-- TIPO -->
+      <div class="mb-3">
+        <label class="section-title">Tipo de Solicitação</label>
+        <div class="btn-group w-100">
+          <input type="radio" class="btn-check"
+                 th:field="*{tipoSolicitacao}"
+                 value="COMPRA" id="compra">
+          <label class="btn btn-outline-danger" for="compra">🛒 Compra</label>
+
+          <input type="radio" class="btn-check"
+                 th:field="*{tipoSolicitacao}"
+                 value="ATENDIMENTO" id="atendimento">
+          <label class="btn btn-outline-primary" for="atendimento">🛠 Atendimento</label>
+
+          <input type="radio" class="btn-check"
+                 th:field="*{tipoSolicitacao}"
+                 value="DESENVOLVIMENTO" id="desenvolvimento">
+          <label class="btn btn-outline-success" for="desenvolvimento">🛠 Desenvolvimento</label>
+        </div>
+      </div>
+
+      <!-- TIPO ATENDIMENTO -->
+      <div class="mb-3">
+        <label>Tipo de atendimento</label>
+        <select class="form-select" th:field="*{tipoAtendimento}">
+          <option value="">Selecione...</option>
+          <option th:each="tipo : ${tiposAtendimento}"
+                  th:value="${tipo.id}"
+                  th:text="${tipo.nome}">
+          </option>
+        </select>
+      </div>
+
+      <!-- DESCRIÇÃO -->
+      <div class="mb-3">
+        <label>Descrição</label>
+        <textarea class="form-control"
+                  th:field="*{descricao}"
+                  rows="3"></textarea>
+      </div>
+
+      <!-- GRID COM CAMPOS PEQUENOS -->
+      <div class="row g-3" sec:authorize="hasAnyRole('ADMIN','TECNICO')">
+
+        <div class="col-md-6">
+          <label>Status</label>
+          <select class="form-select" th:field="*{status}">
+            <option value="ABERTO">Aberto</option>
+            <option value="EM_ANDAMENTO">Em andamento</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label>Prioridade</label>
+          <select class="form-select" th:field="*{prioridade}">
+            <option value="">Selecione</option>
+            <option value="BAIXA">Baixa</option>
+            <option value="MEDIA">Média</option>
+            <option value="ALTA">Alta</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label>Data de previsão</label>
+          <input type="text"
+                 class="form-control"
+                 id="dataPrevisao"
+                 th:field="*{dataPrevisao}">
+        </div>
+
+        <div class="col-md-6">
+          <label>Técnico</label>
+          <select name="tecnicoId" class="form-select">
+            <option value="">Selecione</option>
+            <option th:each="t : ${tecnicos}"
+                    th:value="${t.id}"
+                    th:text="${t.username}"
+                    th:selected="${chamado.tecnico != null and chamado.tecnico.id == t.id}">
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- ANDAMENTO -->
+      <div class="mt-3" sec:authorize="hasAnyRole('ADMIN','TECNICO')">
+        <label>🚧 Novo andamento</label>
+        <textarea class="form-control"
+                  name="novoAndamento"
+                  rows="2"
+                  placeholder="Ex: Técnico a caminho..."></textarea>
+      </div>
+
+      <div class="mt-3">
+        <label>Anexar arquivo</label>
+        <input type="file" class="form-control" name="arquivo" multiple>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a th:href="@{/chamados(page=${page}, tipo=${tipo})}"
+          class="btn btn-voltar px-4">
+          Voltar
+        </a>
+        <button type="submit" class="btn btn-texas px-4">Atualizar</button>
+      </div>
+
+      <div class="mt-3" sec:authorize="hasAnyRole('ADMIN','TECNICO')">
+        <button type="button"
+                class="btn btn-danger w-100"
+                onclick="confirmarFinalizacao()">
+          ✅ Finalizar Chamado
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+<div th:replace="fragments/chatbot :: chatbot"></div>
+
+<script>
+  flatpickr("#dataPrevisao", {
+    enableTime: true,
+    time_24hr: true,
+    dateFormat: "Y-m-d H:i"
+  });
+
+  function confirmarFinalizacao() {
+    if(confirm("Deseja realmente finalizar este chamado?")){
+      window.location.href = "/chamados/finalizar/" +
+        document.querySelector("input[name='id']").value;
+    }
+  }
+</script>
+
+</body>
+</html>

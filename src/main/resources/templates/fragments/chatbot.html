@@ -1,0 +1,27 @@
+<div th:fragment="chatbot">
+
+    <style>
+        #typebot-bubble-button {
+            z-index: 999999 !important;
+        }
+    </style>
+
+    <script type="module">
+        import Typebot from 'https://cdn.jsdelivr.net/npm/@typebot.io/js@0/dist/web.js';
+
+        Typebot.initBubble({
+            typebot: "sistema-chamados-67eoefx",
+
+            theme: {
+                button: {
+                    backgroundColor: "#c40000"
+                },
+
+                chatWindow: {
+                    backgroundColor: "#1a1a1a"
+                }
+            }
+        });
+    </script>
+
+</div>

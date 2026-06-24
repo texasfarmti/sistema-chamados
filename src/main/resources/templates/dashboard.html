@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+  <title>Texas Farm - Dashboard</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script src="/js/chart.min.js"></script>
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+
+  <style>
+
+    body{
+      background-color:#0f0f0f;
+      color:white;
+      font-family:'Segoe UI', sans-serif;
+    }
+
+    .container{
+      width:90%;
+      margin:auto;
+      margin-top:30px;
+    }
+
+    .card-texas{
+      background-color:#1a1a1a;
+      border-radius:12px;
+      padding:25px;
+      box-shadow:0 0 20px rgba(196,0,0,0.2);
+    }
+
+    .btn-texas{
+      background-color:#c40000;
+      color:white;
+      border:none;
+    }
+
+    .btn-texas:hover{
+      background-color:#a00000;
+      color:white;
+    }
+
+    canvas{
+      background:#111;
+      padding:20px;
+      border-radius:10px;
+    }
+
+    .graficos{
+      display:flex;
+      gap:40px;
+      margin-top:40px;
+      flex-wrap:wrap;
+    }
+
+    .form-control{
+      background:#1a1a1a;
+      border:1px solid #333;
+      color:white;
+    }
+
+    .form-control:focus{
+      background:#1a1a1a;
+      border-color:#c40000;
+      color:white;
+      box-shadow:none;
+    }
+
+    .topo-dashboard{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .grafico-box{
+      flex:1;
+      min-width:300px;
+    }
+
+    @media (max-width: 768px){
+
+      .container{
+        width:95%;
+      }
+
+      .card-texas{
+        padding:15px;
+      }
+
+      .topo-dashboard{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:15px;
+      }
+
+      .graficos{
+        flex-direction:column;
+      }
+
+      .grafico-box{
+        width:100%;
+      }
+
+      canvas{
+        height:300px !important;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+  <div class="card-texas">
+
+
+    <div class="topo-dashboard">
+
+      <h2>📊 Dashboard de Chamados</h2>
+
+      <div class="d-flex gap-2 flex-wrap">
+
+        <a th:href="@{/chamados}" class="btn btn-secondary">
+          ⬅ Voltar
+        </a>
+
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+          <button class="btn btn-texas">
+            🚪 Sair
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+
+
+    <form method="get" class="row g-3 mb-4">
+
+      <div class="col-md-3">
+
+        <label>Data início</label>
+
+        <input type="date"
+               name="inicio"
+               class="form-control">
+
+      </div>
+
+      <div class="col-md-3">
+
+        <label>Data fim</label>
+
+        <input type="date"
+               name="fim"
+               class="form-control">
+
+      </div>
+
+      <div class="col-md-2 d-flex align-items-end">
+
+        <button type="submit"
+                class="btn btn-texas w-100">
+
+          🔎 Filtrar
+
+        </button>
+
+      </div>
+
+    </form>
+
+
+
+    <h4>📈 Chamados por dia</h4>
+
+    <canvas id="linha"></canvas>
+
+
+
+    <div class="graficos">
+
+      <div class="grafico-box">
+
+        <h4>Tipo Atendimento</h4>
+
+        <canvas id="pizzaAtendimento"></canvas>
+
+      </div>
+
+
+      <div class="grafico-box">
+
+        <h4>Tipo Solicitação</h4>
+
+        <canvas id="pizzaSolicitacao"></canvas>
+
+      </div>
+
+    </div>
+
+
+  </div>
+
+<div th:replace="fragments/chatbot :: chatbot"></div>
+
+
+
+<script th:inline="javascript">
+
+
+  let linhaDados = /*[[${linha}]]*/ [];
+
+  let dias = linhaDados.map(d => d.dia);
+  let totais = linhaDados.map(d => d.total);
+
+
+  new Chart(document.getElementById("linha"),{
+
+    type:'line',
+
+    data:{
+      labels:dias,
+
+      datasets:[{
+
+        label:'Chamados',
+
+        data:totais,
+
+        borderWidth:3,
+
+        borderColor:'#c40000',
+
+        backgroundColor:'rgba(196,0,0,0.2)',
+
+        fill:true
+
+      }]
+    }
+
+  });
+
+
+
+  let atendimento = /*[[${pizzaAtendimento}]]*/ [];
+
+  let labelsA = atendimento.map(a => a.label);
+  let dadosA = atendimento.map(a => a.total);
+
+  new Chart(document.getElementById("pizzaAtendimento"),{
+
+    type:'pie',
+
+    data:{
+      labels:labelsA,
+
+      datasets:[{
+        data:dadosA
+      }]
+    }
+
+  });
+
+
+
+  let solicitacao = /*[[${pizzaSolicitacao}]]*/ [];
+
+  let labelsS = solicitacao.map(s => s.label);
+  let dadosS = solicitacao.map(s => s.total);
+
+  new Chart(document.getElementById("pizzaSolicitacao"),{
+
+    type:'pie',
+
+    data:{
+      labels:labelsS,
+
+      datasets:[{
+        data:dadosS
+      }]
+    }
+
+  });
+
+</script>
+
+
+</body>
+
+</html>

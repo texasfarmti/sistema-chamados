@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Novo Chamado</title>
+  <meta charset="UTF-8">
+
+  <!-- Bootstrap -->
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #f4efe6;
+    }
+    .card-country {
+      background-color: #fffaf3;
+      border: 2px solid #8b5e3c;
+      border-radius: 15px;
+    }
+    .btn-country {
+      background-color: #8b5e3c;
+      color: white;
+    }
+    .btn-country:hover {
+      background-color: #6f472c;
+      color: white;
+    }
+    h1 {
+      color: #5c3a21;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mt-5">
+  <div class="card card-country p-4 shadow">
+    <h1 class="text-center mb-4">🤠 Novo Chamado</h1>
+
+    <form th:action="@{/chamados}"
+          th:object="${chamado}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <div class="mb-3">
+        <label class="form-label">Título</label>
+        <input type="text" class="form-control" th:field="*{titulo}" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Descrição</label>
+        <textarea class="form-control" th:field="*{descricao}" rows="4"></textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <input type="text" class="form-control" th:field="*{status}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Anexar arquivo</label>
+        <input type="file" class="form-control" name="arquivo">
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <a th:href="@{/chamados}" class="btn btn-secondary">Voltar</a>
+        <button type="submit" class="btn btn-country">Salvar</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<style>
+  .btn-texas-voltar {
+    background-color: #c40000;
+    color: white;
+    border: none;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(196, 0, 0, 0.3);
+  }
+
+  .btn-texas-voltar:hover {
+    background-color: #a00000;
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(196, 0, 0, 0.6);
+    color: white;
+  }
+</style>
+
+</body>
+</html>
