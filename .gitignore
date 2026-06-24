@@ -15,7 +15,7 @@
 # Credenciais — NUNCA versionar
 .env
 *.env
-application-local.yml
+application.yml
 
 src/main/resources/*.pem
 src/main/resources/*-key.pem
