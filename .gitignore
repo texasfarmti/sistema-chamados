@@ -16,3 +16,8 @@
 .env
 *.env
 application-local.yml
+
+src/main/resources/*.pem
+src/main/resources/*-key.pem
+
+uploads/
