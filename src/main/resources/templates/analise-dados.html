@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Análise de Dados</title>
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+        }
+
+        .card-texas {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <div class="card-texas">
+
+        <div class="card-header d-flex justify-content-between align-items-center mb-4">
+
+            <h2>📊 Comparador de Planilhas</h2>
+
+            <a th:href="@{/selecionar-modulo}" class="btn btn-secondary">
+                ⬅ Voltar
+            </a>
+
+        </div>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              th:action="@{/analise-dados/comparar}">
+
+            <div class="mb-3">
+                <label>Planilha A</label>
+                <input type="file"
+                       class="form-control"
+                       name="arquivoA"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label>Planilha B</label>
+                <input type="file"
+                       class="form-control"
+                       name="arquivoB"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label>Coluna chave</label>
+                <input type="text"
+                       class="form-control"
+                       name="colunaChave"
+                       placeholder="codigo"
+                       required>
+            </div>
+
+            <button class="btn btn-success">
+                Comparar
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

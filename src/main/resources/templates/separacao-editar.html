@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Editar Pedido</title>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+
+        body{
+            background:#0f0f0f;
+            color:white;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        .card-texas{
+            background:#1a1a1a;
+            border-radius:12px;
+            padding:25px;
+            box-shadow:0 0 20px rgba(255,193,7,.15);
+        }
+
+        .navbar-texas{
+            background:black;
+            border-bottom:3px solid #ffc107;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-texas px-3 px-md-4">
+
+    <h4 class="m-0">
+        ✏️ Editar Pedido
+    </h4>
+
+    <a th:href="@{/separacao(data=${dataFiltro})}"
+       class="btn btn-secondary">
+        ⬅ Voltar
+    </a>
+
+</nav>
+
+<div class="container mt-4">
+
+    <div class="card-texas">
+
+        <h5>
+            Editar Dados da Separação
+        </h5>
+
+        <hr>
+
+        <form
+                th:action="@{/separacao/editar/{id}(id=${pedido.id})}"
+                method="post">
+
+                <input
+                    type="hidden"
+                    name="data"
+                    th:value="${dataFiltro}">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Cliente
+                </label>
+
+                <input
+                        type="text"
+                        name="cliente"
+                        class="form-control"
+                        th:value="${pedido.cliente}"
+                        required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Valor do Pedido
+                </label>
+
+                <input
+                        type="number"
+                        name="valorPedido"
+                        class="form-control"
+                        step="0.01"
+                        min="0"
+                        th:value="${pedido.valorPedido}"
+                        required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Separadores
+                </label>
+
+                <select
+                        name="separadorIds"
+                        class="form-select"
+                        multiple
+                        size="8">
+
+                    <option
+                            th:each="s : ${separadores}"
+                            th:value="${s.id}"
+                            th:text="${s.nome}"
+                            th:selected="${pedido.separadores.contains(s)}">
+                    </option>
+
+                </select>
+
+                <small class="text-light">
+                    Segure CTRL para selecionar mais de um separador.
+                </small>
+
+            </div>
+
+            <div class="d-flex flex-column flex-md-row gap-2 mt-4">
+
+                <button
+                        type="submit"
+                        class="btn btn-success">
+
+                    💾 Salvar
+
+                </button>
+
+                <a th:href="@{/separacao(data=${dataFiltro})}"
+                   class="btn btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

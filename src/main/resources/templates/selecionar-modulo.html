@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Texas Farm - Selecionar Sistema</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar-texas {
+            background-color: #000000;
+            border-bottom: 3px solid #0d6efd;
+        }
+
+        .logo-grande {
+            height: 70px;
+        }
+
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(196, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .btn-texas {
+            background-color: #c40000;
+            color: white;
+            border: none;
+        }
+
+        .btn-texas:hover {
+            background-color: #a00000;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-texas px-4 d-flex justify-content-between">
+
+    <div class="d-flex align-items-center gap-3">
+        <img src="/images/texasfarm.png" class="logo-grande">
+        <h4 class="m-0">Seleção de Sistema</h4>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button class="btn btn-outline-light">⎋ Sair</button>
+    </form>
+
+</nav>
+
+<!-- CONTEÚDO -->
+<div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
+
+    <div class="card-texas">
+
+        <h2>Escolha o sistema</h2>
+
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-4">
+
+            <a th:href="@{/chamados}"
+               sec:authorize="hasAuthority('MODULO_CHAMADOS')"
+               class="btn btn-texas btn-lg">
+                📋 Chamados
+            </a>
+
+            <a th:href="@{/ecommerce}"
+               sec:authorize="hasAuthority('MODULO_ECOMMERCE')"
+               class="btn btn-primary btn-lg">
+                📦 E-commerce
+            </a>
+
+            <a th:href="@{/analise-dados}"
+                sec:authorize="hasAuthority('MODULO_ANALISE_DADOS')"
+                class="btn btn-success btn-lg">
+                📊 Análise de Dados
+            </a>
+
+            <a th:href="@{/separacao}"
+                sec:authorize="hasAuthority('MODULO_SEPARACAO')"
+                class="btn btn-warning btn-lg">
+                📦 Separação de Pedidos
+            </a>
+
+        </div>
+
+    </div>
+
+<div th:replace="fragments/chatbot :: chatbot"></div>
+
+</body>
+</html>

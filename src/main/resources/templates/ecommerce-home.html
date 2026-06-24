@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Texas Farm - E-commerce</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar-texas {
+            background-color: #000000;
+            border-bottom: 3px solid #0d6efd;
+        }
+
+        .logo-grande {
+            height: 70px;
+        }
+
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 0 20px rgba(196, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .btn-texas {
+            background-color: #c40000;
+            color: white;
+            border: none;
+        }
+
+        .btn-texas:hover {
+            background-color: #a00000;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-texas px-4 d-flex justify-content-between">
+
+    <div class="d-flex align-items-center gap-3">
+        <img src="/images/texasfarm.png" class="logo-grande">
+        <h4 class="m-0">E-commerce</h4>
+    </div>
+
+    <a th:href="@{/selecionar-modulo}" method="post">
+        <button class="btn btn-outline-light">⬅ Voltar</button>
+    </a>
+
+</nav>
+
+<!-- CONTEÚDO -->
+<div class="container d-flex justify-content-center align-items-center" style="height: 80vh;">
+
+    <div class="card-texas">
+
+        <h2>📦 Texas Farm - E-commerce</h2>
+        <p>Gerenciamento de empacotamento e vídeos</p>
+
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-center mt-4">
+
+            <a th:href="@{/video/novo}"
+               class="btn btn-texas btn-lg">
+                🎬 Novo Vídeo
+            </a>
+
+            <a th:href="@{/videos/lista}"
+               class="btn btn-primary btn-lg">
+                📋 Lista de Vídeos
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+### IntelliJ ###
+.idea/
+*.iml
+
+### Java ###
+/target/
+/out/
+
+### Logs ###
+*.log
+
+### Maven ###
+.mvn/wrapper/maven-wrapper.jar
+
+# Credenciais — NUNCA versionar
+.env
+*.env
+application-local.yml

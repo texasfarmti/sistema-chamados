@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>2FA Validar - TexasFarm</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-container {
+            background-color: #111;
+            padding: 40px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            background-color: #222;
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 3px;
+        }
+
+        input:focus {
+            outline: none;
+            background-color: #333;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #e10600;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            
+            background-color: #b00500;
+        }
+    </style>
+</head>
+
+<body>
+<div class="login-container">
+
+    <h2>Digite o código do app</h2>
+
+    <form th:action="@{/2fa/validar}" method="post">
+    
+        <input type="hidden" 
+            th:name="${_csrf.parameterName}" 
+            th:value="${_csrf.token}" />
+
+        <input type="text" name="codigo" placeholder="••••••" required maxlength="6">
+        
+        <button type="submit">Validar</button>
+    </form>
+
+</div>
+</body>
+</html>

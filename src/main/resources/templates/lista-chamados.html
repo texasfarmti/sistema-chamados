@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Texas Farm - Chamados</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* ========== BASE ========== */
+        body {
+            margin: 0;
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* ========== NAVBAR ========== */
+        .navbar-texas {
+            background-color: #000000;
+            border-bottom: 3px solid #0d6efd;
+            padding: 6px 12px;
+        }
+
+        .navbar-brand-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .logo-grande {
+            height: 60px;
+            flex-shrink: 0;
+        }
+
+        .titulo-texas {
+            font-size: clamp(14px, 2.5vw, 22px);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .subtitulo-texas {
+            font-size: clamp(10px, 1.5vw, 14px);
+            opacity: 0.7;
+        }
+
+        .navbar-user {
+            font-size: clamp(11px, 1.5vw, 14px);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 220px;
+            min-width: 220px;
+            min-height: 100vh;
+            background-color: #1a1a1a;
+            padding: 16px;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .logo-sidebar {
+            height: 50px;
+            margin-bottom: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            color: #ccc;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s, transform 0.2s, color 0.2s;
+        }
+
+        .menu-item:hover {
+            background-color: #c40000;
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .logout {
+            margin-top: auto;
+            background-color: #330000;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        /* ========== HAMBURGER ========== */
+        .btn-hamburger {
+            display: none;
+            background: none;
+            border: 1px solid #555;
+            border-radius: 6px;
+            color: white;
+            padding: 6px 10px;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* ========== LAYOUT ========== */
+        .layout-wrapper {
+            display: flex;
+        }
+
+        .content {
+            background-color: #121212;
+            min-height: 100vh;
+            flex: 1;
+            min-width: 0;
+            padding: 20px;
+        }
+
+        /* ========== CARD ========== */
+        .card-texas {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(196, 0, 0, 0.2);
+        }
+
+        /* ========== CABEÇALHO DA LISTA ========== */
+        .lista-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .lista-header h3 {
+            margin: 0;
+            font-size: clamp(16px, 2.5vw, 22px);
+        }
+
+        .filtros-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filtros-header .btn-group {
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        #formBusca input {
+            width: clamp(160px, 20vw, 240px);
+        }
+
+        /* ========== TABELA ========== */
+        table {
+            background-color: #111;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: #000;
+            color: #c40000;
+        }
+
+        tbody tr:hover {
+            background-color: #1f1f1f;
+            transition: 0.2s;
+        }
+
+        .linha-editavel {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .linha-editavel:hover {
+            background-color: #2a0000 !important;
+        }
+
+        .descricao-limitada {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .col-acoes {
+            white-space: nowrap;
+        }
+
+        .col-acoes .btn {
+            display: inline-block;
+            margin: 2px 2px 2px 0;
+        }
+
+        /* ========== FORM CONTROLS ========== */
+        .form-control,
+        .form-select {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #1a1a1a;
+            border-color: #c40000;
+            box-shadow: none;
+            color: white;
+        }
+
+        .form-select option {
+            background-color: #1a1a1a;
+        }
+
+        /* ========== BOTÕES ========== */
+        .btn-texas {
+            background-color: #c40000;
+            color: white;
+            border: none;
+        }
+
+        .btn-texas:hover {
+            background-color: #a00000;
+            color: white;
+        }
+
+        /* ========== PAGINAÇÃO ========== */
+        .paginacao-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* ========== BREAKPOINTS ========== */
+
+        /* Tablet (≤ 1024px) */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 180px;
+                min-width: 180px;
+                padding: 12px;
+            }
+
+            #tabelaChamados th:nth-child(9),
+            #tabelaChamados td:nth-child(9),
+            #tabelaChamados th:nth-child(10),
+            #tabelaChamados td:nth-child(10) {
+                display: none;
+            }
+
+            .descricao-limitada {
+                max-width: 130px;
+            }
+        }
+
+        /* Mobile (≤ 768px) */
+        @media (max-width: 768px) {
+
+            .btn-hamburger {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -240px;
+                width: 220px;
+                min-width: 220px;
+                height: 100%;
+                z-index: 1000;
+                transition: left 0.3s ease;
+                padding-top: 60px;
+            }
+
+            .sidebar.aberta {
+                left: 0;
+            }
+
+            .logo-grande {
+                height: 40px;
+            }
+
+            .content {
+                padding: 12px;
+                margin-left: 0;
+            }
+
+            .card-texas {
+                padding: 12px;
+            }
+
+            #tabelaChamados th:nth-child(6),
+            #tabelaChamados td:nth-child(6),
+            #tabelaChamados th:nth-child(8),
+            #tabelaChamados td:nth-child(8),
+            #tabelaChamados th:nth-child(9),
+            #tabelaChamados td:nth-child(9),
+            #tabelaChamados th:nth-child(10),
+            #tabelaChamados td:nth-child(10) {
+                display: none;
+            }
+
+            .descricao-limitada {
+                max-width: 90px;
+            }
+
+            #formBusca input {
+                width: 100%;
+            }
+
+            .filtros-header {
+                width: 100%;
+            }
+
+            .lista-header {
+                flex-direction: column;
+            }
+
+            .col-acoes {
+                white-space: normal;
+            }
+
+            .col-acoes .btn {
+                display: block;
+                width: 100%;
+                margin: 2px 0;
+                font-size: 11px;
+            }
+
+            .pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Tela grande (≥ 1400px) */
+        @media (min-width: 1400px) {
+            .sidebar {
+                width: 240px;
+                min-width: 240px;
+            }
+
+            .descricao-limitada {
+                max-width: 320px;
+            }
+
+            #formBusca input {
+                width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-texas d-flex align-items-center justify-content-between px-3">
+
+    <button class="btn-hamburger me-2" id="btnHamburger" aria-label="Abrir menu">☰</button>
+
+    <div class="navbar-brand-area flex-grow-1">
+        <img src="/images/texasfarm.png" class="logo-grande">
+        <div>
+            <h2 class="titulo-texas">Sistema de Chamados</h2>
+            <small class="subtitulo-texas">Texas Farm • Gestão Interna</small>
+        </div>
+    </div>
+
+    <div class="navbar-user d-flex gap-1 align-items-center ms-2">
+        <span class="d-none d-sm-inline">Bem-vindo(a)</span>
+        <strong sec:authentication="name"></strong>
+    </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout-wrapper">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="/images/texasfarm.png" class="logo-sidebar">
+            <h5>Texas Farm</h5>
+        </div>
+
+        <a th:href="@{/chamados}" class="menu-item">📋 Chamados</a>
+        <a th:href="@{/chamados/novo}" class="menu-item">➕ Novo Chamado</a>
+        <a th:href="@{/usuarios}" class="menu-item" sec:authorize="hasRole('ADMIN')">👤 Usuários</a>
+        <a th:href="@{/dashboard}" class="menu-item" sec:authorize="hasRole('ADMIN')">📊 Dashboard</a>
+        <a th:href="@{/selecionar-modulo}" class="menu-item">⬅ Voltar</a>
+
+        <form th:action="@{/logout}" method="post" class="mt-auto">
+            <button type="submit" class="menu-item logout">⎋ Sair</button>
+        </form>
+    </div>
+
+    <!-- CONTEÚDO -->
+    <div class="content">
+        <div class="card-texas">
+
+            <!-- Cabeçalho -->
+            <div class="lista-header">
+                <h3>Lista de Chamados</h3>
+
+                <div class="filtros-header">
+                    <div class="btn-group" role="group">
+                        <a th:href="@{/chamados}"
+                           class="btn btn-outline-light btn-sm"
+                           th:classappend="${tipoSelecionado == null} ? ' active' : ''">
+                            Todos
+                        </a>
+                        <a th:href="@{/chamados(tipo='ATENDIMENTO')}"
+                           class="btn btn-outline-primary btn-sm"
+                           th:classappend="${tipoSelecionado?.name() == 'ATENDIMENTO'} ? ' active' : ''">
+                            🛠 Atendimento
+                        </a>
+                        <a th:href="@{/chamados(tipo='COMPRA')}"
+                           class="btn btn-outline-danger btn-sm"
+                           th:classappend="${tipoSelecionado?.name() == 'COMPRA'} ? ' active' : ''">
+                            🛒 Compra
+                        </a>
+                        <a th:href="@{/chamados(tipo='DESENVOLVIMENTO')}"
+                           class="btn btn-outline-success btn-sm"
+                           th:classappend="${tipoSelecionado?.name() == 'DESENVOLVIMENTO'} ? ' active' : ''">
+                            💻 Dev
+                        </a>
+                    </div>
+
+                    <form method="get" th:action="@{/chamados}" id="formBusca">
+                        <input type="text"
+                               id="campoBusca"
+                               name="search"
+                               th:value="${search}"
+                               class="form-control form-control-sm"
+                               placeholder="🔎 Buscar...">
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela -->
+            <div class="table-responsive">
+                <table class="table table-sm table-dark table-hover" id="tabelaChamados" style="min-width: 600px;">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Status</th>
+                        <th>Usuário</th>
+                        <th>Técnico</th>
+                        <th>Prioridade</th>
+                        <th>Abertura</th>
+                        <th>Finalização</th>
+                        <th>Previsão</th>
+                        <th>Ações</th>
+                    </tr>
+
+                    <tr class="filtros">
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th>
+                            <select id="filtroStatus" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                <option value="ABERTO">ABERTO</option>
+                                <option value="EM_ANDAMENTO">EM_ANDAMENTO</option>
+                                <option value="FINALIZADO">FINALIZADO</option>
+                            </select>
+                        </th>
+                        <th>
+                            <input type="text" id="filtroUsuario" class="form-control form-control-sm" placeholder="Usuário">
+                        </th>
+                        <th>
+                            <input type="text" id="filtroTecnico" class="form-control form-control-sm" placeholder="Técnico">
+                        </th>
+                        <th>
+                            <select id="filtroPrioridade" class="form-select form-select-sm">
+                                <option value="">Todos</option>
+                                <option value="BAIXA">BAIXA</option>
+                                <option value="MEDIA">MEDIA</option>
+                                <option value="ALTA">ALTA</option>
+                            </select>
+                        </th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="chamado : ${chamados}"
+                        class="linha-chamado"
+                        th:classappend="${
+                            chamado.status.name() == 'ABERTO' or
+                            (chamado.status.name() != 'FINALIZADO' and
+                            (#authorization.expression('hasRole(''ADMIN'')')
+                            or #authorization.expression('hasRole(''TECNICO'')')))
+                        } ? 'linha-editavel' : ''"
+                        th:data-url="${
+                            chamado.status.name() == 'ABERTO' or
+                            (chamado.status.name() != 'FINALIZADO' and
+                            (#authorization.expression('hasRole(''ADMIN'')')
+                            or #authorization.expression('hasRole(''TECNICO'')')))
+                        } ? @{/chamados/editar/{id}(
+                            id=${chamado.id},
+                            page=${param.page != null ? param.page : 0},
+                            tipo=${param.tipo != null ? param.tipo : ''}
+                        )} : null">
+
+                        <td th:text="${chamado.id}"></td>
+                        <td th:text="${chamado.tipoAtendimento.nome}"></td>
+                        <td class="descricao-limitada"
+                            th:text="${chamado.descricao}"
+                            th:title="${chamado.descricao}">
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:text="${chamado.status}"
+                                  th:attr="data-status=${chamado.status.name()}"
+                                  th:classappend="' ' + ${chamado.corStatus}">
+                            </span>
+                        </td>
+                        <td th:text="${chamado.usuario.username}"></td>
+                        <td th:text="${chamado.tecnico != null ? chamado.tecnico.username : '—'}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:text="${chamado.prioridade}"
+                                  th:classappend="' ' + ${chamado.corPrioridade}">
+                            </span>
+                        </td>
+                        <td th:text="${#temporals.format(chamado.dataAbertura, 'dd/MM/yy HH:mm')}"></td>
+                        <td th:text="${chamado.dataFinalizacao != null ? #temporals.format(chamado.dataFinalizacao, 'dd/MM/yy HH:mm') : '-'}"></td>
+                        <td th:text="${chamado.dataPrevisao != null ? #temporals.format(chamado.dataPrevisao, 'dd/MM/yy HH:mm') : '-'}"></td>
+
+                        <td class="col-acoes">
+                            <a th:if="${
+                                chamado.status.name() == 'ABERTO' or
+                                (chamado.status.name() != 'FINALIZADO' and
+                                (#authorization.expression('hasRole(''ADMIN'')') or
+                                #authorization.expression('hasRole(''TECNICO'')')))
+                            }"
+                               th:href="@{/chamados/editar/{id}(
+                                   id=${chamado.id},
+                                   page=${param.page != null ? param.page : 0},
+                                   tipo=${param.tipo != null ? param.tipo : ''}
+                               )}"
+                               class="btn btn-sm btn-texas">
+                                ✏ Editar
+                            </a>
+                            <a th:each="anexo : ${chamado.anexos}"
+                               th:href="@{/chamados/anexo/{nome}(nome=${anexo.nomeArquivo})}"
+                               target="_blank"
+                               class="btn btn-sm btn-outline-light text-truncate"
+                               style="max-width: 130px;"
+                               th:title="${anexo.nomeArquivo}">
+                                📎 <span th:text="${anexo.nomeArquivo}"></span>
+                            </a>
+                            <a th:if="${mapaHistorico[chamado.id]}"
+                               th:href="@{/chamados/detalhe/{id}(id=${chamado.id})}"
+                               class="btn btn-sm btn-info">
+                                📜 Histórico
+                            </a>
+                            <a th:if="${chamado.status.name() == 'EM_ANDAMENTO'}"
+                               th:href="@{/chamados/acompanhar/{id}(id=${chamado.id})}"
+                               class="btn btn-sm btn-success">
+                                🚚 Acompanhar
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginação -->
+            <nav aria-label="Paginação" th:if="${totalPaginas > 1}">
+                <div class="paginacao-wrapper">
+                    <a th:href="@{/chamados/exportar}"
+                       class="btn btn-success btn-sm"
+                       sec:authorize="hasAnyRole('ADMIN','TECNICO')">
+                        📊 Exportar Excel
+                    </a>
+
+                    <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
+                        <li class="page-item" th:classappend="${paginaAtual == 0} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/chamados(page=${paginaAtual - 1}, tipo=${tipoSelecionado})}">‹</a>
+                        </li>
+                        <li class="page-item"
+                            th:each="i : ${#numbers.sequence(
+                                T(java.lang.Math).max(0, paginaAtual - 2),
+                                T(java.lang.Math).min(totalPaginas - 1, paginaAtual + 2)
+                            )}"
+                            th:classappend="${i == paginaAtual} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/chamados(page=${i}, tipo=${tipoSelecionado})}"
+                               th:text="${i + 1}">
+                            </a>
+                        </li>
+                        <li class="page-item" th:classappend="${paginaAtual + 1 == totalPaginas} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/chamados(page=${paginaAtual + 1}, tipo=${tipoSelecionado})}">›</a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+        </div><!-- /.card-texas -->
+
+        <div th:replace="fragments/chatbot :: chatbot"></div>
+    </div><!-- /.content -->
+</div><!-- /.layout-wrapper -->
+
+
+<!-- SCRIPTS -->
+<script>
+    const sidebar        = document.getElementById('sidebar');
+    const btnHamburger   = document.getElementById('btnHamburger');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function abrirSidebar()  { sidebar.classList.add('aberta');    sidebarOverlay.classList.add('active'); }
+    function fecharSidebar() { sidebar.classList.remove('aberta'); sidebarOverlay.classList.remove('active'); }
+
+    btnHamburger.addEventListener('click', () =>
+        sidebar.classList.contains('aberta') ? fecharSidebar() : abrirSidebar()
+    );
+    sidebarOverlay.addEventListener('click', fecharSidebar);
+
+    document.addEventListener("DOMContentLoaded", function () {
+        let timeoutBusca;
+        const campo = document.getElementById("campoBusca");
+
+        aplicarEventosTabela();
+
+        campo.addEventListener("input", function () {
+            clearTimeout(timeoutBusca);
+            timeoutBusca = setTimeout(() => {
+                fetch(`/chamados?search=${encodeURIComponent(campo.value)}`)
+                    .then(res => res.text())
+                    .then(html => {
+                        const doc = new DOMParser().parseFromString(html, "text/html");
+                        const novoTbody  = doc.querySelector("#tabelaChamados tbody");
+                        const tabelaAtual = document.querySelector("#tabelaChamados tbody");
+                        if (novoTbody && tabelaAtual) {
+                            tabelaAtual.innerHTML = novoTbody.innerHTML;
+                            aplicarEventosTabela();
+                        }
+                    });
+            }, 500);
+        });
+
+        function aplicarEventosTabela() {
+            document.querySelectorAll(".linha-editavel").forEach(linha => {
+                linha.addEventListener("click", function (e) {
+                    if (e.target.closest("a") || e.target.closest("button")) return;
+                    const url = linha.getAttribute("data-url");
+                    if (url) window.location.href = url;
+                });
+            });
+        }
+
+        function filtrarTabela() {
+            const status     = document.getElementById("filtroStatus").value;
+            const usuario    = document.getElementById("filtroUsuario").value.toLowerCase();
+            const tecnico    = document.getElementById("filtroTecnico").value.toLowerCase();
+            const prioridade = document.getElementById("filtroPrioridade").value.toLowerCase();
+
+            document.querySelectorAll(".linha-chamado").forEach(linha => {
+                const textoStatus     = linha.children[3].querySelector("span")?.getAttribute("data-status") ?? "";
+                const textoUsuario    = linha.children[4].innerText.toLowerCase();
+                const textoTecnico    = linha.children[5].innerText.toLowerCase();
+                const textoPrioridade = linha.children[6].innerText.toLowerCase();
+
+                const mostrar =
+                    (!status     || textoStatus    === status) &&
+                    (!usuario    || textoUsuario   .includes(usuario)) &&
+                    (!tecnico    || textoTecnico   .includes(tecnico)) &&
+                    (!prioridade || textoPrioridade.includes(prioridade));
+
+                linha.style.display = mostrar ? "" : "none";
+            });
+        }
+
+        document.getElementById("filtroStatus")   .addEventListener("change", filtrarTabela);
+        document.getElementById("filtroUsuario")  .addEventListener("keyup",  filtrarTabela);
+        document.getElementById("filtroTecnico")  .addEventListener("keyup",  filtrarTabela);
+        document.getElementById("filtroPrioridade").addEventListener("change", filtrarTabela);
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script th:inline="javascript">
+    const csrfToken  = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    if ("Notification" in window) Notification.requestPermission();
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js')
+            .then(() => console.log("Service Worker registrado"))
+            .catch(err => console.error("Erro SW:", err));
+
+        navigator.serviceWorker.ready.then(async reg => {
+            const vapidKey = "BPOrrQ0Zkq9GmnUhu3PBlmLKBBihykzPpa6u8Z259H1rP1sSMA2u8fWfAHTjnr6CriiycvcgwHsk6k0Fr611ZRk";
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+                sub = await reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(vapidKey)
+                });
+            }
+            fetch("/api/push/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", [csrfHeader]: csrfToken },
+                body: JSON.stringify(sub)
+            });
+        });
+    }
+
+    function tocarSomNotificacao() {
+        const ctx  = new (window.AudioContext || window.webkitAudioContext)();
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(900, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.2);
+    }
+
+    const isAdmin   = /*[[${#authorization.expression('hasRole(''ADMIN'')')}]]*/ false;
+    const isTecnico = /*[[${#authorization.expression('hasRole(''TECNICO'')')}]]*/ false;
+
+    if (isAdmin || isTecnico) {
+        const socket = new SockJS('/ws');
+        const client = Stomp.over(socket);
+        client.debug = null;
+        client.connect({}, () => {
+            client.subscribe('/topic/admin-tecnico', () => tocarSomNotificacao());
+        }, err => console.error("WebSocket erro:", err));
+    }
+
+    function urlBase64ToUint8Array(b64) {
+        const pad = '='.repeat((4 - b64.length % 4) % 4);
+        const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(raw, c => c.charCodeAt(0));
+    }
+</script>
+</body>
+</html>
