@@ -95,7 +95,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-//teste git
-
-
 }
