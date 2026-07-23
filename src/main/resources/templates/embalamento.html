@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Embalamento de Pedidos</title>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+
+        body{
+            background:#0f0f0f;
+            color:white;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        .card-texas{
+            background:#1a1a1a;
+            border-radius:12px;
+            padding:25px;
+            box-shadow:0 0 20px rgba(255,193,7,.15);
+        }
+
+        .navbar-texas{
+            background:black;
+            border-bottom: 3px solid #a855f7;
+        }
+
+        .logo{
+            height:65px;
+        }
+
+        .table-dark{
+            border-radius:10px;
+            overflow:hidden;
+        }
+
+        .badge-andamento{
+            background:#ffc107;
+            color:black;
+        }
+
+        .badge-finalizado{
+            background:#198754;
+        }
+
+        #btnTopo{
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: none;
+            border-radius: 50px;
+            padding: 10px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255,193,7,.5);
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-texas px-4">
+
+    <div class="d-flex align-items-center gap-3">
+
+        <img src="/images/texasfarm.png"
+             class="logo">
+
+        <h4 class="m-0">
+            📦 Embalamento de Pedidos
+        </h4>
+
+    </div>
+
+    <a th:href="@{/selecionar-modulo}" class="btn btn-secondary">
+        ⬅ Voltar
+    </a>
+
+</nav>
+
+<div class="container mt-4">
+
+    <div class="card-texas mb-4">
+
+        <h5 class="mb-3">
+            Nova Embalação
+        </h5>
+
+        <form method="post"
+              th:action="@{/embalamento-pedido/iniciar}">
+
+            <div class="row g-3">
+
+    <div class="col-md-4">
+        <input
+                type="text"
+                name="cliente"
+                class="form-control"
+                placeholder="Nome do Cliente"
+                required>
+    </div>
+
+    <div class="col-md-3">
+        <select
+                name="embaladorIds"
+                class="form-select"
+                multiple
+                required>
+
+            <option
+                    th:each="s : ${embaladores}"
+                    th:value="${s.id}"
+                    th:text="${s.nome}">
+            </option>
+
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <input
+                type="number"
+                name="valorPedido"
+                class="form-control"
+                placeholder="Valor"
+                step="0.01"
+                min="0">
+    </div>
+
+    <div class="col-md-3">
+        <button
+                class="btn btn-warning w-100">
+            Iniciar Embalamento
+        </button>
+    </div>
+
+    </div>
+
+            </form>
+
+        </div>
+
+        <div class="card-texas mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h5 class="m-0">
+                Filtros e Relatórios
+            </h5>
+
+            <a th:if="${podeVerRanking}"
+            th:href="@{/embalamento-pedido/ranking}"
+            class="btn btn-info">
+                📊 Ranking
+            </a>
+
+        </div>
+
+        <form method="get"
+            th:action="@{/embalamento-pedido}">
+
+            <div class="row g-2 align-items-end">
+
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Data
+                    </label>
+
+                    <input
+                            type="date"
+                            name="data"
+                            class="form-control"
+                            th:value="${dataFiltro}">
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Cliente
+                    </label>
+
+                    <input
+                            type="text"
+                            name="cliente"
+                            class="form-control"
+                            placeholder="Pesquisar cliente"
+                            th:value="${clienteFiltro}">
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">
+                        Embalador
+                    </label>
+
+                    <select
+                            name="embaladorId"
+                            class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option
+                                th:each="s : ${embaladores}"
+                                th:value="${s.id}"
+                                th:text="${s.nome}"
+                                th:selected="${embaladorFiltro == s.id}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button
+                            class="btn btn-primary w-100">
+
+                        🔍 Filtrar
+
+                    </button>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <a th:href="@{/embalamento-pedido}"
+                    class="btn btn-secondary w-100">
+
+                        Limpar
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card-texas">
+
+        <table class="table table-dark table-striped align-middle">
+
+            <thead>
+
+            <tr>
+
+                <th>
+                    <a th:href="@{/embalamento-pedido(
+                        data=${dataFiltro},
+                        cliente=${clienteFiltro},
+                        embaladorId=${embaladorFiltro},
+                        ordenarPor='cliente'
+                    )}"
+                    class="text-white text-decoration-none">
+
+                        Cliente ⇅
+
+                    </a>
+                </th>
+                <th>Valor</th>
+                <th>Embalador</th>
+                <th>Início</th>
+                <th>Fim</th>
+                <th>Tempo</th>
+                <th>Status</th>
+                <th width="120">Ação</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="pedido : ${pedidos}">
+
+                <td th:text="${pedido.cliente}">
+                </td>
+
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(pedido.valorPedido, 1, 'POINT', 2, 'COMMA')}">
+                </td>
+
+                <td>
+                    <span
+                        th:each="s, stat : ${pedido.embaladores}">
+                        <span th:text="${s.nome}"></span>
+                        <span th:if="${!stat.last}">, </span>
+                    </span>
+                </td>
+
+                <td th:text="${#temporals.format(pedido.dataInicio, 'dd/MM/yyyy HH:mm:ss')}">
+                </td>
+
+                <td th:text="${pedido.dataFim != null ? #temporals.format(pedido.dataFim, 'dd/MM/yyyy HH:mm:ss') : '-'}">
+                </td>
+
+                <td th:text="${pedido.tempoEmbalamento}">
+                </td>
+
+                <td>
+
+                    <span
+                            th:if="${pedido.status == 'EM_ANDAMENTO'}"
+                            class="badge badge-andamento">
+
+                        EM ANDAMENTO
+
+                    </span>
+
+                    <span
+                            th:if="${pedido.status == 'FINALIZADO'}"
+                            class="badge badge-finalizado">
+
+                        FINALIZADO
+
+                    </span>
+
+                    <span
+                        th:if="${pedido.status == 'PAUSADO'}"
+                        class="badge bg-danger">
+
+                        PAUSADO
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <div class="d-flex gap-2">
+
+                        <a th:if="${pedido.status == 'EM_ANDAMENTO'}"
+                        th:href="@{/embalamento-pedido/editar/{id}(id=${pedido.id},data=${dataFiltro})}"
+                        class="btn btn-warning btn-sm">
+
+                            ✏️ Editar
+
+                        </a>
+
+                        <a th:if="${pedido.status == 'FINALIZADO' and podeEditarFinalizado}"
+                        th:href="@{/embalamento-pedido/editar/{id}(id=${pedido.id},data=${dataFiltro})}"
+                        class="btn btn-info btn-sm">
+
+                            🔓 Corrigir
+
+                        </a>
+
+                        <form
+                            th:if="${podeExcluirPedido}"
+                            th:action="@{/embalamento-pedido/excluir/{id}(id=${pedido.id})}"
+                            method="post"
+                            onsubmit="return confirm('Deseja realmente excluir este pedido?')">
+
+                            <button
+                                class="btn btn-danger btn-sm">
+
+                                🗑 Excluir
+
+                            </button>
+
+                        </form>
+
+                        <form
+                            th:if="${pedido.status == 'EM_ANDAMENTO'}"
+                            th:action="@{/embalamento-pedido/pausar/{id}(id=${pedido.id})}"
+                            method="post">
+
+                            <input
+                                type="hidden"
+                                name="data"
+                                th:value="${dataFiltro}">
+
+                            <button
+                                class="btn btn-danger btn-sm">
+
+                                ⏸ Pausar
+
+                            </button>
+
+                        </form>
+
+                        <form
+                            th:if="${pedido.status == 'PAUSADO'}"
+                            th:action="@{/embalamento-pedido/retomar/{id}(id=${pedido.id})}"
+                            method="post">
+
+                            <input
+                                type="hidden"
+                                name="data"
+                                th:value="${dataFiltro}">
+
+                            <button
+                                class="btn btn-primary btn-sm">
+
+                                ▶ Retomar
+
+                            </button>
+
+                        </form>
+
+                        <form
+                            th:if="${pedido.status == 'EM_ANDAMENTO'}"
+                            th:action="@{/embalamento-pedido/finalizar/{id}(id=${pedido.id})}"
+                            method="post">
+
+                            <input
+                                type="hidden"
+                                name="data"
+                                th:value="${dataFiltro}">
+
+                            <button
+                                    class="btn btn-success btn-sm">
+
+                                ✓ Finalizar
+
+                            </button>
+
+                        </form>
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<button id="btnTopo" class="btn btn-warning">
+    ⬆ Topo
+</button>
+
+<script>
+
+    const btnTopo =
+        document.getElementById("btnTopo");
+
+    window.addEventListener("scroll", function () {
+
+        if (window.scrollY > 300) {
+
+            btnTopo.style.display = "block";
+
+        } else {
+
+            btnTopo.style.display = "none";
+        }
+    });
+
+    btnTopo.addEventListener("click", function () {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

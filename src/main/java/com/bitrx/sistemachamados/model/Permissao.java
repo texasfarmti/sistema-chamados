@@ -6,6 +6,8 @@ public enum Permissao {
 
     EXCLUIR_PEDIDO,
 
-    VERIFICA_RANKING
+    VERIFICA_RANKING,
+
+    ALTERAR_PERCENTUAL_SEPARADOR
 
 }

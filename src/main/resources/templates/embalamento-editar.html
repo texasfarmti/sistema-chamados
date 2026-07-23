@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <title>Editar Pedido</title>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <link href="/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+
+        body{
+            background:#0f0f0f;
+            color:white;
+            font-family:'Segoe UI',sans-serif;
+        }
+
+        .card-texas{
+            background:#1a1a1a;
+            border-radius:12px;
+            padding:25px;
+            box-shadow:0 0 20px rgba(255,193,7,.15);
+        }
+
+        .navbar-texas{
+            background:black;
+            border-bottom:3px solid #ffc107;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-texas px-3 px-md-4">
+
+    <h4 class="m-0">
+        ✏️ Editar Pedido
+    </h4>
+
+    <a th:href="@{/embalamento-pedido(data=${dataFiltro})}"
+       class="btn btn-secondary">
+        ⬅ Voltar
+    </a>
+
+</nav>
+
+<div class="container mt-4">
+
+    <div class="card-texas">
+
+        <h5>
+            Editar Dados do Embalamento
+        </h5>
+
+        <hr>
+
+        <form
+                th:action="@{/embalamento-pedido/editar/{id}(id=${pedido.id})}"
+                method="post">
+
+                <input
+                    type="hidden"
+                    name="data"
+                    th:value="${dataFiltro}">
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Cliente
+                </label>
+
+                <input
+                        type="text"
+                        name="cliente"
+                        class="form-control"
+                        th:value="${pedido.cliente}"
+                        required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Valor do Pedido
+                </label>
+
+                <input
+                        type="number"
+                        name="valorPedido"
+                        class="form-control"
+                        step="0.01"
+                        min="0"
+                        th:value="${pedido.valorPedido}"
+                        required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Embaladores
+                </label>
+
+                <select
+                        id="embaladoresSelect"
+                        name="embaladorIds"
+                        class="form-select"
+                        multiple
+                        size="8"
+                        required>
+
+                    <option
+                            th:each="s : ${embaladores}"
+                            th:value="${s.id}"
+                            th:text="${s.nome}"
+                            th:attr="data-percentual=${pedido.getPercentualDoEmbalador(s.id)}"
+                            th:selected="${pedido.embaladores.contains(s)}">
+                    </option>
+
+                </select>
+
+                <small class="text-light">
+                    Segure CTRL para selecionar mais de um embalador.
+                </small>
+
+            </div>
+
+            <div
+                class="mb-3"
+                th:if="${podeAlterarPercentuais}">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <label class="form-label">
+                        Distribuição por percentual
+                    </label>
+
+                    <button
+                            type="button"
+                            id="btnDividirIgualmente"
+                            class="btn btn-outline-info btn-sm">
+
+                        Dividir igualmente
+
+                    </button>
+
+                </div>
+
+                <div
+                        id="percentuaisContainer"
+                        class="mt-2">
+                </div>
+
+                <div class="mt-3">
+
+                    <strong>Total:</strong>
+
+                    <span id="totalPercentual">
+                        0,00%
+                    </span>
+
+            </div>
+
+            <div
+                    id="erroPercentual"
+                    class="alert alert-danger mt-2 d-none">
+
+                A soma dos percentuais deve ser exatamente 100%.
+
+            </div>
+
+        </div>
+
+            <div class="d-flex flex-column flex-md-row gap-2 mt-4">
+
+                <button
+                        type="submit"
+                        class="btn btn-success">
+
+                    💾 Salvar
+
+                </button>
+
+                <a th:href="@{/embalamento-pedido(data=${dataFiltro})}"
+                   class="btn btn-secondary">
+
+                    Cancelar
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script th:if="${podeAlterarPercentuais}">
+
+    const selectEmbaladores =
+        document.getElementById("embaladoresSelect");
+
+    const percentuaisContainer =
+        document.getElementById("percentuaisContainer");
+
+    const totalPercentual =
+        document.getElementById("totalPercentual");
+
+    const erroPercentual =
+        document.getElementById("erroPercentual");
+
+    const formulario =
+        document.querySelector("form");
+
+    const btnDividirIgualmente =
+        document.getElementById("btnDividirIgualmente");
+
+
+    function obterSelecionados() {
+
+        return Array.from(
+            selectEmbaladores.selectedOptions
+        );
+    }
+
+
+    function criarCampoPercentual(
+        option,
+        percentualInicial
+    ) {
+
+        const linha =
+            document.createElement("div");
+
+        linha.className =
+            "row g-2 align-items-center mb-2 percentual-linha";
+
+        linha.dataset.embaladorId =
+            option.value;
+
+        linha.innerHTML = `
+            <div class="col-md-6">
+                <input
+                    type="text"
+                    class="form-control"
+                    value="${option.text}"
+                    readonly>
+            </div>
+
+            <div class="col-md-4">
+                <div class="input-group">
+
+                    <input
+                        type="hidden"
+                        name="percentualEmbaladorIds"
+                        value="${option.value}">
+
+                    <input
+                        type="number"
+                        name="percentuais"
+                        class="form-control percentual-input"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value="${percentualInicial}"
+                        required>
+
+                    <span class="input-group-text">
+                        %
+                    </span>
+
+                </div>
+            </div>
+        `;
+
+        return linha;
+    }
+
+
+    function atualizarCampos(
+        dividirNovamente = false
+    ) {
+
+        const selecionados =
+            obterSelecionados();
+
+        const valoresExistentes =
+            new Map();
+
+        document
+            .querySelectorAll(".percentual-linha")
+            .forEach(linha => {
+
+                const input =
+                    linha.querySelector(
+                        ".percentual-input"
+                    );
+
+                valoresExistentes.set(
+                    linha.dataset.embaladorId,
+                    input.value
+                );
+            });
+
+        percentuaisContainer.innerHTML = "";
+
+        selecionados.forEach(option => {
+
+            let percentual =
+                valoresExistentes.get(option.value);
+
+            if (percentual === undefined) {
+
+                percentual =
+                    option.dataset.percentual;
+
+            }
+
+            if (!percentual
+                    || dividirNovamente) {
+
+                percentual = "0.00";
+            }
+
+            percentuaisContainer.appendChild(
+                criarCampoPercentual(
+                    option,
+                    percentual
+                )
+            );
+        });
+
+        const inputs =
+            Array.from(
+                document.querySelectorAll(
+                    ".percentual-input"
+                )
+            );
+
+        const nenhumPercentualCadastrado =
+            inputs.length > 0
+            && inputs.every(input =>
+                !input.value
+                || parseFloat(input.value) === 0
+            );
+
+        if (dividirNovamente
+                || nenhumPercentualCadastrado) {
+
+            dividirIgualmente();
+
+        } else {
+
+            atualizarTotal();
+        }
+    }
+
+
+    function dividirIgualmente() {
+
+        const inputs =
+            Array.from(
+                document.querySelectorAll(
+                    ".percentual-input"
+                )
+            );
+
+        if (inputs.length === 0) {
+            atualizarTotal();
+            return;
+        }
+
+        /*
+         * Cálculo em centésimos para garantir 100,00.
+         * Exemplo de 3 separadores:
+         * 33,33 / 33,33 / 33,34.
+         */
+        const totalCentavos = 10000;
+
+        const percentualBase =
+            Math.floor(
+                totalCentavos / inputs.length
+            );
+
+        let acumulado = 0;
+
+        inputs.forEach((input, indice) => {
+
+            let valorCentavos =
+                percentualBase;
+
+            if (indice === inputs.length - 1) {
+
+                valorCentavos =
+                    totalCentavos - acumulado;
+            }
+
+            input.value =
+                (valorCentavos / 100).toFixed(2);
+
+            acumulado += valorCentavos;
+        });
+
+        atualizarTotal();
+    }
+
+
+    function atualizarTotal() {
+
+        const inputs =
+            document.querySelectorAll(
+                ".percentual-input"
+            );
+
+        let total = 0;
+
+        inputs.forEach(input => {
+
+            total +=
+                parseFloat(input.value || 0);
+        });
+
+        totalPercentual.textContent =
+            total.toLocaleString(
+                "pt-BR",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            ) + "%";
+
+        const valido =
+            Math.abs(total - 100) < 0.001;
+
+        totalPercentual.className =
+            valido
+                ? "text-success fw-bold"
+                : "text-danger fw-bold";
+
+        erroPercentual.classList.toggle(
+            "d-none",
+            valido
+        );
+
+        return valido;
+    }
+
+
+    selectEmbaladores.addEventListener(
+        "change",
+        function () {
+
+            atualizarCampos(true);
+        }
+    );
+
+
+    percentuaisContainer.addEventListener(
+        "input",
+        function (event) {
+
+            if (
+                event.target.classList.contains(
+                    "percentual-input"
+                )
+            ) {
+
+                atualizarTotal();
+            }
+        }
+    );
+
+
+    btnDividirIgualmente.addEventListener(
+        "click",
+        dividirIgualmente
+    );
+
+
+    formulario.addEventListener(
+        "submit",
+        function (event) {
+
+            if (!atualizarTotal()) {
+
+                event.preventDefault();
+
+                alert(
+                    "A soma dos percentuais precisa ser exatamente 100%."
+                );
+            }
+        }
+    );
+
+
+    atualizarCampos(false);
+
+</script>
+
+</body>
+</html>

@@ -110,15 +110,18 @@
                 </label>
 
                 <select
+                        id="separadoresSelect"
                         name="separadorIds"
                         class="form-select"
                         multiple
-                        size="8">
+                        size="8"
+                        required>
 
                     <option
                             th:each="s : ${separadores}"
                             th:value="${s.id}"
                             th:text="${s.nome}"
+                            th:attr="data-percentual=${pedido.getPercentualDoSeparador(s.id)}"
                             th:selected="${pedido.separadores.contains(s)}">
                     </option>
 
@@ -129,6 +132,52 @@
                 </small>
 
             </div>
+
+            <div
+                class="mb-3"
+                th:if="${podeAlterarPercentuais}">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <label class="form-label">
+                        Distribuição por percentual
+                    </label>
+
+                    <button
+                            type="button"
+                            id="btnDividirIgualmente"
+                            class="btn btn-outline-info btn-sm">
+
+                        Dividir igualmente
+
+                    </button>
+
+                </div>
+
+                <div
+                        id="percentuaisContainer"
+                        class="mt-2">
+                </div>
+
+                <div class="mt-3">
+
+                    <strong>Total:</strong>
+
+                    <span id="totalPercentual">
+                        0,00%
+                    </span>
+
+            </div>
+
+            <div
+                    id="erroPercentual"
+                    class="alert alert-danger mt-2 d-none">
+
+                A soma dos percentuais deve ser exatamente 100%.
+
+            </div>
+
+        </div>
 
             <div class="d-flex flex-column flex-md-row gap-2 mt-4">
 
@@ -154,6 +203,308 @@
     </div>
 
 </div>
+
+<script th:if="${podeAlterarPercentuais}">
+
+    const selectSeparadores =
+        document.getElementById("separadoresSelect");
+
+    const percentuaisContainer =
+        document.getElementById("percentuaisContainer");
+
+    const totalPercentual =
+        document.getElementById("totalPercentual");
+
+    const erroPercentual =
+        document.getElementById("erroPercentual");
+
+    const formulario =
+        document.querySelector("form");
+
+    const btnDividirIgualmente =
+        document.getElementById("btnDividirIgualmente");
+
+
+    function obterSelecionados() {
+
+        return Array.from(
+            selectSeparadores.selectedOptions
+        );
+    }
+
+
+    function criarCampoPercentual(
+        option,
+        percentualInicial
+    ) {
+
+        const linha =
+            document.createElement("div");
+
+        linha.className =
+            "row g-2 align-items-center mb-2 percentual-linha";
+
+        linha.dataset.separadorId =
+            option.value;
+
+        linha.innerHTML = `
+            <div class="col-md-6">
+                <input
+                    type="text"
+                    class="form-control"
+                    value="${option.text}"
+                    readonly>
+            </div>
+
+            <div class="col-md-4">
+                <div class="input-group">
+
+                    <input
+                        type="hidden"
+                        name="percentualSeparadorIds"
+                        value="${option.value}">
+
+                    <input
+                        type="number"
+                        name="percentuais"
+                        class="form-control percentual-input"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value="${percentualInicial}"
+                        required>
+
+                    <span class="input-group-text">
+                        %
+                    </span>
+
+                </div>
+            </div>
+        `;
+
+        return linha;
+    }
+
+
+    function atualizarCampos(
+        dividirNovamente = false
+    ) {
+
+        const selecionados =
+            obterSelecionados();
+
+        const valoresExistentes =
+            new Map();
+
+        document
+            .querySelectorAll(".percentual-linha")
+            .forEach(linha => {
+
+                const input =
+                    linha.querySelector(
+                        ".percentual-input"
+                    );
+
+                valoresExistentes.set(
+                    linha.dataset.separadorId,
+                    input.value
+                );
+            });
+
+        percentuaisContainer.innerHTML = "";
+
+        selecionados.forEach(option => {
+
+            let percentual =
+                valoresExistentes.get(option.value);
+
+            if (percentual === undefined) {
+
+                percentual =
+                    option.dataset.percentual;
+
+            }
+
+            if (!percentual
+                    || dividirNovamente) {
+
+                percentual = "0.00";
+            }
+
+            percentuaisContainer.appendChild(
+                criarCampoPercentual(
+                    option,
+                    percentual
+                )
+            );
+        });
+
+        const inputs =
+            Array.from(
+                document.querySelectorAll(
+                    ".percentual-input"
+                )
+            );
+
+        const nenhumPercentualCadastrado =
+            inputs.length > 0
+            && inputs.every(input =>
+                !input.value
+                || parseFloat(input.value) === 0
+            );
+
+        if (dividirNovamente
+                || nenhumPercentualCadastrado) {
+
+            dividirIgualmente();
+
+        } else {
+
+            atualizarTotal();
+        }
+    }
+
+
+    function dividirIgualmente() {
+
+        const inputs =
+            Array.from(
+                document.querySelectorAll(
+                    ".percentual-input"
+                )
+            );
+
+        if (inputs.length === 0) {
+            atualizarTotal();
+            return;
+        }
+
+        /*
+         * Cálculo em centésimos para garantir 100,00.
+         * Exemplo de 3 separadores:
+         * 33,33 / 33,33 / 33,34.
+         */
+        const totalCentavos = 10000;
+
+        const percentualBase =
+            Math.floor(
+                totalCentavos / inputs.length
+            );
+
+        let acumulado = 0;
+
+        inputs.forEach((input, indice) => {
+
+            let valorCentavos =
+                percentualBase;
+
+            if (indice === inputs.length - 1) {
+
+                valorCentavos =
+                    totalCentavos - acumulado;
+            }
+
+            input.value =
+                (valorCentavos / 100).toFixed(2);
+
+            acumulado += valorCentavos;
+        });
+
+        atualizarTotal();
+    }
+
+
+    function atualizarTotal() {
+
+        const inputs =
+            document.querySelectorAll(
+                ".percentual-input"
+            );
+
+        let total = 0;
+
+        inputs.forEach(input => {
+
+            total +=
+                parseFloat(input.value || 0);
+        });
+
+        totalPercentual.textContent =
+            total.toLocaleString(
+                "pt-BR",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            ) + "%";
+
+        const valido =
+            Math.abs(total - 100) < 0.001;
+
+        totalPercentual.className =
+            valido
+                ? "text-success fw-bold"
+                : "text-danger fw-bold";
+
+        erroPercentual.classList.toggle(
+            "d-none",
+            valido
+        );
+
+        return valido;
+    }
+
+
+    selectSeparadores.addEventListener(
+        "change",
+        function () {
+
+            atualizarCampos(true);
+        }
+    );
+
+
+    percentuaisContainer.addEventListener(
+        "input",
+        function (event) {
+
+            if (
+                event.target.classList.contains(
+                    "percentual-input"
+                )
+            ) {
+
+                atualizarTotal();
+            }
+        }
+    );
+
+
+    btnDividirIgualmente.addEventListener(
+        "click",
+        dividirIgualmente
+    );
+
+
+    formulario.addEventListener(
+        "submit",
+        function (event) {
+
+            if (!atualizarTotal()) {
+
+                event.preventDefault();
+
+                alert(
+                    "A soma dos percentuais precisa ser exatamente 100%."
+                );
+            }
+        }
+    );
+
+
+    atualizarCampos(false);
+
+</script>
 
 </body>
 </html>

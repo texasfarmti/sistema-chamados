@@ -4,5 +4,6 @@ public enum Modulo {
     CHAMADOS,
     ECOMMERCE,
     ANALISE_DADOS,
-    SEPARACAO
+    SEPARACAO, 
+    EMBALAMENTO
 }

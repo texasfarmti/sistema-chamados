@@ -198,7 +198,18 @@
 
         </div>
 
-    </div>
+        <div class="form-check">
+
+            <input class="form-check-input"
+                type="checkbox"
+                value="ALTERAR_PERCENTUAL_SEPARADOR"
+                th:field="*{permissoes}">
+
+            <label class="form-check-label">
+                📊 Alterar Percentual do Separador
+            </label>
+
+        </div>
 
             <div class="mb-4">
                 <label class="form-label">Módulos de acesso</label>
@@ -233,6 +244,14 @@
                         value="SEPARACAO"
                         th:field="*{modulos}">
                     <label class="form-check-label">📦 Separação de Pedidos</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input"
+                        type="checkbox"
+                        value="EMBALAMENTO"
+                        th:field="*{modulos}">
+                    <label class="form-check-label">📦 Embalamento de Pedidos</label>
                 </div>
 
             </div>

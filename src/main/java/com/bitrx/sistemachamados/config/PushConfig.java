@@ -2,30 +2,36 @@ package com.bitrx.sistemachamados.config;
 
 import nl.martijndwars.webpush.PushService;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.security.Security;
 
 @Configuration
 public class PushConfig {
 
-    @Value("${VAPID_PUBLIC_KEY}")
+    @Value("${vapid.public-key}")
     private String publicKey;
 
-    @Value("${VAPID_PRIVATE_KEY}")
+    @Value("${vapid.private-key}")
     private String privateKey;
 
     @Bean
     public PushService pushService() throws Exception {
 
-        Security.addProvider(new BouncyCastleProvider());
+        Security.addProvider(
+                new BouncyCastleProvider()
+        );
 
-        PushService pushService = new PushService();
+        PushService pushService =
+                new PushService();
+
         pushService.setPublicKey(publicKey);
         pushService.setPrivateKey(privateKey);
-        pushService.setSubject("mailto:ti@txfarm.com.br");
+        pushService.setSubject(
+                "mailto:ti@txfarm.com.br"
+        );
 
         return pushService;
     }

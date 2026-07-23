@@ -34,6 +34,9 @@ public class SeparacaoPedidoController {
         private static final String PERMISSAO_VERIFICA_RANKING =
         "PERMISSAO_VERIFICA_RANKING";
 
+        private static final String PERMISSAO_ALTERAR_PERCENTUAL =
+        "PERMISSAO_ALTERAR_PERCENTUAL_SEPARADOR";
+
     private final SeparacaoPedidoService service;
 
         @GetMapping
@@ -140,6 +143,12 @@ public class SeparacaoPedidoController {
                         a.getAuthority()
                                 .equals(PERMISSAO_EDITAR_FINALIZADO));
 
+        boolean podeAlterarPercentuais = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_ALTERAR_PERCENTUAL));
+
         if ("FINALIZADO".equals(pedido.getStatus())
                 && !podeEditarFinalizado) {
 
@@ -147,23 +156,38 @@ public class SeparacaoPedidoController {
         }
 
         model.addAttribute("pedido", pedido);
-
-        model.addAttribute("separadores",service.listarSeparadores());
-
+        model.addAttribute(
+                "separadores",
+                service.listarSeparadores()
+        );
         model.addAttribute("dataFiltro", data);
+        model.addAttribute(
+                "podeAlterarPercentuais",
+                podeAlterarPercentuais
+        );
 
         return "separacao-editar";
     }
 
     @PostMapping("/editar/{id}")
-    public String salvarEdicao(
-            @PathVariable Long id,
-            @RequestParam String cliente,
-            @RequestParam BigDecimal valorPedido,
-            @RequestParam List<Long> separadorIds,
-            @RequestParam(required = false) String data,
-            Authentication authentication
-    ) {
+        public String salvarEdicao(
+                @PathVariable Long id,
+                @RequestParam String cliente,
+                @RequestParam BigDecimal valorPedido,
+                @RequestParam List<Long> separadorIds,
+                @RequestParam(
+                        required = false,
+                        name = "percentualSeparadorIds"
+                )
+                List<Long> percentualSeparadorIds,
+                @RequestParam(
+                        required = false,
+                        name = "percentuais"
+                )
+                List<BigDecimal> percentuais,
+                @RequestParam(required = false) String data,
+                Authentication authentication
+        ) {
 
         var pedido = service.buscarPorId(id);
 
@@ -172,6 +196,12 @@ public class SeparacaoPedidoController {
                 .anyMatch(a ->
                         a.getAuthority()
                                 .equals(PERMISSAO_EDITAR_FINALIZADO));
+
+        boolean podeAlterarPercentuais = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_ALTERAR_PERCENTUAL));
 
         if ("FINALIZADO".equals(pedido.getStatus())
                 && !podeEditarFinalizado) {
@@ -184,7 +214,10 @@ public class SeparacaoPedidoController {
                 cliente,
                 valorPedido,
                 separadorIds,
-                podeEditarFinalizado
+                percentualSeparadorIds,
+                percentuais,
+                podeEditarFinalizado,
+                podeAlterarPercentuais
         );
 
         if (data != null && !data.isBlank()) {

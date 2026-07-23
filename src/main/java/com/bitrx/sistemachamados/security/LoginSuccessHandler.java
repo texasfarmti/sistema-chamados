@@ -80,12 +80,16 @@ private TwoFactorService twoFactorService;
         boolean separacao = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("MODULO_SEPARACAO"));
 
+        boolean embalamento = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("MODULO_EMBALAMENTO"));
+
         int quantidadeModulos = 0;
 
         if (ecommerce) quantidadeModulos++;
         if (chamados) quantidadeModulos++;
         if (analiseDados) quantidadeModulos++;
         if (separacao) quantidadeModulos++;
+        if (embalamento) quantidadeModulos++;
 
         if (quantidadeModulos > 1) {
 
@@ -106,6 +110,10 @@ private TwoFactorService twoFactorService;
         } else if (separacao) {
 
             response.sendRedirect("/separacao");
+
+        } else if (embalamento) {
+
+            response.sendRedirect("/embalamento-pedido");
 
         } else {
 

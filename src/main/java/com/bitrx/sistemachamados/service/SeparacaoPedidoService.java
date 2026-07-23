@@ -36,11 +36,14 @@ public interface SeparacaoPedidoService {
     );
 
     void atualizarPedido(
-        Long pedidoId,
-        String cliente,
-        BigDecimal valorPedido,
-        List<Long> separadorIds,
-        boolean podeEditarFinalizado
+                Long pedidoId,
+                String cliente,
+                BigDecimal valorPedido,
+                List<Long> separadorIds,
+                List<Long> percentualSeparadorIds,
+                List<BigDecimal> percentuais,
+                boolean podeEditarFinalizado,
+                boolean podeAlterarPercentuais
         );
 
         void pausar(Long id);

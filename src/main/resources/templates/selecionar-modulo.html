@@ -94,6 +94,12 @@
                 📦 Separação de Pedidos
             </a>
 
+            <a th:href="@{/embalamento-pedido}"
+                sec:authorize="hasAuthority('MODULO_EMBALAMENTO')"
+                class="btn btn-danger btn-lg">
+                📦 Embalamento de Pedidos
+            </a>
+
         </div>
 
     </div>
