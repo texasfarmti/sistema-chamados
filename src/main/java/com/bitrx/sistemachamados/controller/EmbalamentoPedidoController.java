@@ -44,6 +44,7 @@ public class EmbalamentoPedidoController {
                 @RequestParam(required = false) String data,
                 @RequestParam(required = false) String cliente,
                 @RequestParam(required = false) Long embaladorId,
+                @RequestParam(required = false) Long representanteId,
                 @RequestParam(required = false, defaultValue = "dataInicio") String ordenarPor,
                 Model model,
                 Authentication authentication
@@ -77,6 +78,7 @@ public class EmbalamentoPedidoController {
                         data,
                         cliente,
                         embaladorId,
+                        representanteId,
                         ordenarPor
                 )
         );
@@ -85,7 +87,9 @@ public class EmbalamentoPedidoController {
         model.addAttribute("clienteFiltro", cliente);
         model.addAttribute("ordenarPor", ordenarPor);
         model.addAttribute("embaladorFiltro", embaladorId);
+        model.addAttribute("representanteFiltro", representanteId);
         model.addAttribute("embaladores", service.listarEmbaladores());
+        model.addAttribute("representantes", service.listarRepresentantes());
         model.addAttribute("podeEditarFinalizado", podeEditarFinalizado);
         model.addAttribute("podeExcluirPedido", podeExcluirPedido);
         model.addAttribute("podeVerRanking", podeVerRanking);
@@ -99,12 +103,14 @@ public class EmbalamentoPedidoController {
     @PostMapping("/iniciar")
     public String iniciar(
             @RequestParam String cliente,
+            @RequestParam Long representanteId,
             @RequestParam List<Long> embaladorIds,
             @RequestParam BigDecimal valorPedido
     ) {
 
         service.iniciar(
                 cliente,
+                representanteId,
                 embaladorIds,
                 valorPedido
         );
@@ -160,6 +166,10 @@ public class EmbalamentoPedidoController {
                 "embaladores",
                 service.listarEmbaladores()
         );
+        model.addAttribute(
+                "representantes",
+                service.listarRepresentantes()
+        );
         model.addAttribute("dataFiltro", data);
         model.addAttribute(
                 "podeAlterarPercentuais",
@@ -173,6 +183,7 @@ public class EmbalamentoPedidoController {
         public String salvarEdicao(
                 @PathVariable Long id,
                 @RequestParam String cliente,
+                @RequestParam Long representanteId,
                 @RequestParam BigDecimal valorPedido,
                 @RequestParam List<Long> embaladorIds,
                 @RequestParam(
@@ -212,6 +223,7 @@ public class EmbalamentoPedidoController {
         service.atualizarPedido(
                 id,
                 cliente,
+                representanteId,
                 valorPedido,
                 embaladorIds,
                 percentualEmbaladorIds,
@@ -231,6 +243,7 @@ public class EmbalamentoPedidoController {
         public String ranking(
                 @RequestParam(required = false) String dataInicio,
                 @RequestParam(required = false) String dataFim,
+                @RequestParam(required = false) Long representanteId,
                 Model model
         ) {
 
@@ -238,7 +251,8 @@ public class EmbalamentoPedidoController {
                 "ranking",
                 service.gerarRanking(
                         dataInicio,
-                        dataFim
+                        dataFim,
+                        representanteId
                 )
         );
 
@@ -251,6 +265,14 @@ public class EmbalamentoPedidoController {
                 "dataFim",
                 dataFim
         );
+        model.addAttribute(
+                "representanteFiltro",
+                representanteId
+        );
+        model.addAttribute(
+                "representantes",
+                service.listarRepresentantes()
+        );
 
         return "embalamento-ranking";
         }
@@ -259,13 +281,15 @@ public class EmbalamentoPedidoController {
     public void exportarExcel(
         @RequestParam(required = false) String dataInicio,
         @RequestParam(required = false) String dataFim,
+        @RequestParam(required = false) Long representanteId,
         HttpServletResponse response
     ) throws Exception {
 
         List<RankingEmbaladorDTO> ranking =
         service.gerarRanking(
                 dataInicio,
-                dataFim
+                dataFim,
+                representanteId
         );
 
         Workbook workbook =

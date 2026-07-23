@@ -89,6 +89,28 @@
             <div class="mb-3">
 
                 <label class="form-label">
+                    Representante
+                </label>
+
+                <select
+                        name="representanteId"
+                        class="form-select"
+                        required>
+
+                    <option
+                            th:each="r : ${representantes}"
+                            th:value="${r.id}"
+                            th:text="${r.nome}"
+                            th:selected="${pedido.representante != null and pedido.representante.id == r.id}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
                     Valor do Pedido
                 </label>
 

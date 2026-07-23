@@ -24,6 +24,10 @@ public class EmbalamentoPedido {
 
     private String cliente;
 
+    @ManyToOne
+    @JoinColumn(name = "representante_id")
+    private Representante representante;
+
     @ManyToMany
         @JoinTable(
                 name = "embalamento_pedido_embaladores",

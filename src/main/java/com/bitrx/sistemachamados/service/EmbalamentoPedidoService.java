@@ -3,6 +3,7 @@ package com.bitrx.sistemachamados.service;
 import com.bitrx.sistemachamados.dto.RankingEmbaladorDTO;
 import com.bitrx.sistemachamados.model.EmbalamentoPedido;
 import com.bitrx.sistemachamados.model.Embalador;
+import com.bitrx.sistemachamados.model.Representante;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -11,7 +12,8 @@ public interface EmbalamentoPedidoService {
 
     void iniciar(
             String cliente,
-            List<Long> separadorIds,
+            Long representanteId,
+            List<Long> embaladorIds,
             BigDecimal valorPedido
     );
 
@@ -23,9 +25,12 @@ public interface EmbalamentoPedidoService {
 
     List<Embalador> listarEmbaladores();
 
+    List<Representante> listarRepresentantes();
+
     List<RankingEmbaladorDTO> gerarRanking(
         String dataInicio,
-        String dataFim
+        String dataFim,
+        Long representanteId
         );
 
     EmbalamentoPedido buscarPorId(Long id);
@@ -38,6 +43,7 @@ public interface EmbalamentoPedidoService {
     void atualizarPedido(
                 Long pedidoId,
                 String cliente,
+                Long representanteId,
                 BigDecimal valorPedido,
                 List<Long> embaladorIds,
                 List<Long> percentualEmbaladorIds,
@@ -56,6 +62,7 @@ public interface EmbalamentoPedidoService {
                 String data,
                 String cliente,
                 Long embaladorId,
+                Long representanteId,
                 String ordenarPor
         );
 }

@@ -102,13 +102,32 @@
 
             <div class="row g-3">
 
-    <div class="col-md-4">
+    <div class="col-md-3">
         <input
                 type="text"
                 name="cliente"
                 class="form-control"
                 placeholder="Nome do Cliente"
                 required>
+    </div>
+
+    <div class="col-md-3">
+        <select
+                name="representanteId"
+                class="form-select"
+                required>
+
+            <option value="" selected disabled>
+                Selecione o representante
+            </option>
+
+            <option
+                    th:each="r : ${representantes}"
+                    th:value="${r.id}"
+                    th:text="${r.nome}">
+            </option>
+
+        </select>
     </div>
 
     <div class="col-md-3">
@@ -127,7 +146,7 @@
         </select>
     </div>
 
-    <div class="col-md-2">
+    <div class="col-md-1">
         <input
                 type="number"
                 name="valorPedido"
@@ -137,7 +156,7 @@
                 min="0">
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-2">
         <button
                 class="btn btn-warning w-100">
             Iniciar Embalamento
@@ -184,7 +203,7 @@
                             th:value="${dataFiltro}">
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
 
                     <label class="form-label">
                         Cliente
@@ -198,7 +217,7 @@
                             th:value="${clienteFiltro}">
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
 
                     <label class="form-label">
                         Embalador
@@ -217,6 +236,31 @@
                                 th:value="${s.id}"
                                 th:text="${s.nome}"
                                 th:selected="${embaladorFiltro == s.id}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <label class="form-label">
+                        Representante
+                    </label>
+
+                    <select
+                            name="representanteId"
+                            class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option
+                                th:each="r : ${representantes}"
+                                th:value="${r.id}"
+                                th:text="${r.nome}"
+                                th:selected="${representanteFiltro == r.id}">
                         </option>
 
                     </select>
@@ -264,6 +308,7 @@
                         data=${dataFiltro},
                         cliente=${clienteFiltro},
                         embaladorId=${embaladorFiltro},
+                        representanteId=${representanteFiltro},
                         ordenarPor='cliente'
                     )}"
                     class="text-white text-decoration-none">
@@ -272,6 +317,7 @@
 
                     </a>
                 </th>
+                <th>Representante</th>
                 <th>Valor</th>
                 <th>Embalador</th>
                 <th>Início</th>
@@ -289,6 +335,9 @@
             <tr th:each="pedido : ${pedidos}">
 
                 <td th:text="${pedido.cliente}">
+                </td>
+
+                <td th:text="${pedido.representante != null ? pedido.representante.nome : '-'}">
                 </td>
 
                 <td th:text="'R$ ' + ${#numbers.formatDecimal(pedido.valorPedido, 1, 'POINT', 2, 'COMMA')}">

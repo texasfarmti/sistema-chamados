@@ -88,7 +88,28 @@
                         th:value="${dataFim}">
                 </div>
 
-                <div class="col-md-2 d-flex align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">
+                        Representante
+                    </label>
+
+                    <select
+                            name="representanteId"
+                            class="form-select">
+
+                        <option value="">Todos</option>
+
+                        <option
+                                th:each="r : ${representantes}"
+                                th:value="${r.id}"
+                                th:text="${r.nome}"
+                                th:selected="${representanteFiltro == r.id}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
                     <button class="btn btn-primary w-100">
                         🔍 Filtrar
                     </button>
@@ -105,7 +126,8 @@
 
             <a th:href="@{/embalamento-pedido/ranking/excel(
                         dataInicio=${dataInicio},
-                        dataFim=${dataFim}
+                        dataFim=${dataFim},
+                        representanteId=${representanteFiltro}
                     )}"
                 class="btn btn-success">
                 📊 Exportar Excel

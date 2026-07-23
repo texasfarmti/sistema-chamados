@@ -4,8 +4,10 @@ import com.bitrx.sistemachamados.dto.RankingEmbaladorDTO;
 import com.bitrx.sistemachamados.model.EmbalamentoPedido;
 import com.bitrx.sistemachamados.model.EmbalamentoPedidoPercentual;
 import com.bitrx.sistemachamados.model.Embalador;
+import com.bitrx.sistemachamados.model.Representante;
 import com.bitrx.sistemachamados.repository.EmbalamentoPedidoRepository;
 import com.bitrx.sistemachamados.repository.EmbaladorRepository;
+import com.bitrx.sistemachamados.repository.RepresentanteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,11 +29,13 @@ public class EmbalamentoPedidoServiceImpl
 
     private final EmbalamentoPedidoRepository repository;
     private final EmbaladorRepository embaladorRepository;
+    private final RepresentanteRepository representanteRepository;
 
     @Transactional
     @Override
         public void iniciar(
                 String cliente,
+                Long representanteId,
                 List<Long> embaladorIds,
                 BigDecimal valorPedido
         ) {
@@ -45,9 +49,12 @@ public class EmbalamentoPedidoServiceImpl
                 );
         }
 
+        Representante representante = buscarRepresentante(representanteId);
+
         EmbalamentoPedido pedido =
             EmbalamentoPedido.builder()
                     .cliente(cliente)
+                    .representante(representante)
                     .embaladores(embaladores)
                     .dataInicio(LocalDateTime.now())
                     .valorPedido(valorPedido)
@@ -86,6 +93,12 @@ public class EmbalamentoPedidoServiceImpl
     public List<Embalador> listarEmbaladores() {
 
         return embaladorRepository.findByAtivoTrueOrderByNomeAsc();
+    }
+
+    @Override
+    public List<Representante> listarRepresentantes() {
+
+        return representanteRepository.findByAtivoTrueOrderByNomeAsc();
     }
 
     @Override
@@ -135,6 +148,7 @@ public class EmbalamentoPedidoServiceImpl
         public void atualizarPedido(
                 Long pedidoId,
                 String cliente,
+                Long representanteId,
                 BigDecimal valorPedido,
                 List<Long> embaladorIds,
                 List<Long> percentualEmbaladorIds,
@@ -178,6 +192,7 @@ public class EmbalamentoPedidoServiceImpl
                 );
 
         pedido.setCliente(cliente);
+        pedido.setRepresentante(buscarRepresentante(representanteId));
         pedido.setValorPedido(valorPedido);
         pedido.setEmbaladores(embaladores);
 
@@ -209,7 +224,8 @@ public class EmbalamentoPedidoServiceImpl
         @Override
         public List<RankingEmbaladorDTO> gerarRanking(
                 String dataInicio,
-                String dataFim
+                String dataFim,
+                Long representanteId
         ) {
 
         LocalDateTime inicio;
@@ -240,6 +256,17 @@ public class EmbalamentoPedidoServiceImpl
                         inicio,
                         fim
                 );
+
+        if (representanteId != null) {
+                pedidos = pedidos.stream()
+                        .filter(pedido ->
+                                pedido.getRepresentante() != null
+                                && representanteId.equals(
+                                        pedido.getRepresentante().getId()
+                                )
+                        )
+                        .toList();
+        }
 
         Map<String, BigDecimal> valores =
                 new HashMap<>();
@@ -399,6 +426,7 @@ public class EmbalamentoPedidoServiceImpl
                 String data,
                 String cliente,
                 Long embaladorId,
+                Long representanteId,
                 String ordenarPor
         ) {
 
@@ -439,6 +467,17 @@ public class EmbalamentoPedidoServiceImpl
                         .toList();
                 }
 
+        if (representanteId != null) {
+
+                pedidos = pedidos.stream()
+                        .filter(p -> p.getRepresentante() != null
+                                && representanteId.equals(
+                                        p.getRepresentante().getId()
+                                )
+                        )
+                        .toList();
+        }
+
         if ("cliente".equals(ordenarPor)) {
 
                 pedidos = pedidos.stream()
@@ -451,6 +490,29 @@ public class EmbalamentoPedidoServiceImpl
         }
 
         return pedidos;
+        }
+
+        private Representante buscarRepresentante(Long representanteId) {
+
+                if (representanteId == null) {
+                        throw new RuntimeException(
+                                "O representante do pedido deve ser informado."
+                        );
+                }
+
+                Representante representante = representanteRepository
+                        .findById(representanteId)
+                        .orElseThrow(() -> new RuntimeException(
+                                "Representante não encontrado."
+                        ));
+
+                if (!representante.isAtivo()) {
+                        throw new RuntimeException(
+                                "O representante informado está inativo."
+                        );
+                }
+
+                return representante;
         }
 
         private void aplicarPercentuaisPersonalizados(
