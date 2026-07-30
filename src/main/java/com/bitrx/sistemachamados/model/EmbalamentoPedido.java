@@ -24,6 +24,9 @@ public class EmbalamentoPedido {
 
     private String cliente;
 
+    @Column(length = 255)
+    private String observacao;
+
     @ManyToOne
     @JoinColumn(name = "representante_id")
     private Representante representante;

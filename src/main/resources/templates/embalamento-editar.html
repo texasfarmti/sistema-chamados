@@ -89,6 +89,26 @@
             <div class="mb-3">
 
                 <label class="form-label">
+                    Observação
+                </label>
+
+                <textarea
+                        name="observacao"
+                        class="form-control"
+                        maxlength="255"
+                        rows="3"
+                        th:text="${pedido.observacao}"
+                        placeholder="Observação do pedido"></textarea>
+
+                <small class="text-light">
+                    Máximo de 255 caracteres.
+                </small>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label class="form-label">
                     Representante
                 </label>
 

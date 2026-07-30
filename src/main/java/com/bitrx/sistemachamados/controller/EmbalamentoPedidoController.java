@@ -37,6 +37,12 @@ public class EmbalamentoPedidoController {
         private static final String PERMISSAO_ALTERAR_PERCENTUAL =
         "PERMISSAO_ALTERAR_PERCENTUAL_SEPARADOR";
 
+        private static final String PERMISSAO_GERENCIAR_AJUDANTES =
+        "PERMISSAO_GERENCIAR_AJUDANTES_TEMPORARIOS";
+
+        private static final String PERMISSAO_GERENCIAR_EMBALADORES =
+        "PERMISSAO_GERENCIAR_EMBALADORES";
+
     private final EmbalamentoPedidoService service;
 
         @GetMapping
@@ -68,6 +74,18 @@ public class EmbalamentoPedidoController {
                 a.getAuthority()
                         .equals(PERMISSAO_VERIFICA_RANKING));
 
+        boolean podeGerenciarAjudantes = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_GERENCIAR_AJUDANTES));
+
+        boolean podeGerenciarEmbaladores = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a ->
+                        a.getAuthority()
+                                .equals(PERMISSAO_GERENCIAR_EMBALADORES));
+
         if (data == null || data.isBlank()) {
         data = LocalDate.now().toString();
         }
@@ -93,6 +111,14 @@ public class EmbalamentoPedidoController {
         model.addAttribute("podeEditarFinalizado", podeEditarFinalizado);
         model.addAttribute("podeExcluirPedido", podeExcluirPedido);
         model.addAttribute("podeVerRanking", podeVerRanking);
+        model.addAttribute(
+                "podeGerenciarAjudantes",
+                podeGerenciarAjudantes
+        );
+        model.addAttribute(
+                "podeGerenciarEmbaladores",
+                podeGerenciarEmbaladores
+        );
         model.addAttribute("dataFiltro", data);
         model.addAttribute("clienteFiltro", cliente);
         model.addAttribute("ordenarPor", ordenarPor);
@@ -103,6 +129,7 @@ public class EmbalamentoPedidoController {
     @PostMapping("/iniciar")
     public String iniciar(
             @RequestParam String cliente,
+            @RequestParam(required = false) String observacao,
             @RequestParam Long representanteId,
             @RequestParam List<Long> embaladorIds,
             @RequestParam BigDecimal valorPedido
@@ -110,6 +137,7 @@ public class EmbalamentoPedidoController {
 
         service.iniciar(
                 cliente,
+                observacao,
                 representanteId,
                 embaladorIds,
                 valorPedido
@@ -183,6 +211,7 @@ public class EmbalamentoPedidoController {
         public String salvarEdicao(
                 @PathVariable Long id,
                 @RequestParam String cliente,
+                @RequestParam(required = false) String observacao,
                 @RequestParam Long representanteId,
                 @RequestParam BigDecimal valorPedido,
                 @RequestParam List<Long> embaladorIds,
@@ -223,6 +252,7 @@ public class EmbalamentoPedidoController {
         service.atualizarPedido(
                 id,
                 cliente,
+                observacao,
                 representanteId,
                 valorPedido,
                 embaladorIds,

@@ -12,6 +12,7 @@ public interface EmbalamentoPedidoService {
 
     void iniciar(
             String cliente,
+            String observacao,
             Long representanteId,
             List<Long> embaladorIds,
             BigDecimal valorPedido
@@ -43,6 +44,7 @@ public interface EmbalamentoPedidoService {
     void atualizarPedido(
                 Long pedidoId,
                 String cliente,
+                String observacao,
                 Long representanteId,
                 BigDecimal valorPedido,
                 List<Long> embaladorIds,

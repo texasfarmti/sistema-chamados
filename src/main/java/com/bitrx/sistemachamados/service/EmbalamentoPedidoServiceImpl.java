@@ -35,6 +35,7 @@ public class EmbalamentoPedidoServiceImpl
     @Override
         public void iniciar(
                 String cliente,
+                String observacao,
                 Long representanteId,
                 List<Long> embaladorIds,
                 BigDecimal valorPedido
@@ -54,6 +55,7 @@ public class EmbalamentoPedidoServiceImpl
         EmbalamentoPedido pedido =
             EmbalamentoPedido.builder()
                     .cliente(cliente)
+                    .observacao(normalizarObservacao(observacao))
                     .representante(representante)
                     .embaladores(embaladores)
                     .dataInicio(LocalDateTime.now())
@@ -148,6 +150,7 @@ public class EmbalamentoPedidoServiceImpl
         public void atualizarPedido(
                 Long pedidoId,
                 String cliente,
+                String observacao,
                 Long representanteId,
                 BigDecimal valorPedido,
                 List<Long> embaladorIds,
@@ -192,6 +195,7 @@ public class EmbalamentoPedidoServiceImpl
                 );
 
         pedido.setCliente(cliente);
+        pedido.setObservacao(normalizarObservacao(observacao));
         pedido.setRepresentante(buscarRepresentante(representanteId));
         pedido.setValorPedido(valorPedido);
         pedido.setEmbaladores(embaladores);
@@ -490,6 +494,23 @@ public class EmbalamentoPedidoServiceImpl
         }
 
         return pedidos;
+        }
+
+        private String normalizarObservacao(String observacao) {
+
+                if (observacao == null || observacao.isBlank()) {
+                        return null;
+                }
+
+                String observacaoNormalizada = observacao.trim();
+
+                if (observacaoNormalizada.length() > 255) {
+                        throw new RuntimeException(
+                                "A observação deve possuir no máximo 255 caracteres."
+                        );
+                }
+
+                return observacaoNormalizada;
         }
 
         private Representante buscarRepresentante(Long representanteId) {

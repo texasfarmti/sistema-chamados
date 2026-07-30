@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gerenciar Embaladores</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .navbar-texas {
+            background: black;
+            border-bottom: 3px solid #a855f7;
+        }
+        .card-texas {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(168, 85, 247, .15);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-texas px-3 px-md-4">
+    <h4 class="m-0">Gerenciar Embaladores</h4>
+    <a th:href="@{/embalamento-pedido}"
+       class="btn btn-secondary">
+        Voltar
+    </a>
+</nav>
+
+<main class="container py-4">
+    <div th:if="${sucesso}"
+         class="alert alert-success"
+         th:text="${sucesso}">
+    </div>
+
+    <div th:if="${erro}"
+         class="alert alert-danger"
+         th:text="${erro}">
+    </div>
+
+    <section class="card-texas">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h5 class="mb-1">Embaladores cadastrados</h5>
+                <small class="text-light">
+                    Somente embaladores ativos aparecem em novos pedidos.
+                </small>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Status</th>
+                    <th>Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="embalador : ${embaladores}">
+                    <td th:text="${embalador.nome}"></td>
+                    <td>
+                        <span th:if="${embalador.ativo}"
+                              class="badge bg-success">
+                            Ativo
+                        </span>
+                        <span th:unless="${embalador.ativo}"
+                              class="badge bg-secondary">
+                            Inativo
+                        </span>
+                    </td>
+                    <td>
+                        <form method="post"
+                              th:action="@{/embaladores/{id}/status(id=${embalador.id})}">
+                            <input type="hidden"
+                                   name="ativo"
+                                   th:value="${!embalador.ativo}">
+
+                            <button th:if="${embalador.ativo}"
+                                    type="submit"
+                                    class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Deseja inativar este embalador?')">
+                                Inativar
+                            </button>
+
+                            <button th:unless="${embalador.ativo}"
+                                    type="submit"
+                                    class="btn btn-outline-success btn-sm">
+                                Ativar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(embaladores)}">
+                    <td colspan="3"
+                        class="text-center text-secondary">
+                        Nenhum embalador cadastrado.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

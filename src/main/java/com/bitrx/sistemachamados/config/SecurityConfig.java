@@ -39,6 +39,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/videos/**").hasAuthority("MODULO_ECOMMERCE")
                         .requestMatchers("/analise-dados/**").hasAuthority("MODULO_ANALISE_DADOS")
                         .requestMatchers("/separacao/**").hasAuthority("MODULO_SEPARACAO")
+                        .requestMatchers("/ajudantes-temporarios/**")
+                                .hasAuthority("PERMISSAO_GERENCIAR_AJUDANTES_TEMPORARIOS")
+                        .requestMatchers("/embaladores/**")
+                                .hasAuthority("PERMISSAO_GERENCIAR_EMBALADORES")
                         .requestMatchers("/embalamento-pedido/**").hasAuthority("MODULO_EMBALAMENTO")
 
                         .requestMatchers("/usuarios/**").hasRole("ADMIN")

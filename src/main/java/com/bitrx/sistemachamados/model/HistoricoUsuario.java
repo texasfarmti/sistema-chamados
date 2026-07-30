@@ -17,6 +17,7 @@ public class HistoricoUsuario {
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String descricao;
 
     private LocalDateTime dataAlteracao;

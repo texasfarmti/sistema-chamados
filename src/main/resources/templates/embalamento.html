@@ -83,9 +83,23 @@
 
     </div>
 
-    <a th:href="@{/selecionar-modulo}" class="btn btn-secondary">
-        ⬅ Voltar
-    </a>
+    <div class="d-flex gap-2">
+        <a th:if="${podeGerenciarAjudantes}"
+           th:href="@{/ajudantes-temporarios}"
+           class="btn btn-outline-light">
+            Ajudantes temporários
+        </a>
+
+        <a th:if="${podeGerenciarEmbaladores}"
+           th:href="@{/embaladores}"
+           class="btn btn-outline-light">
+            Gerenciar embaladores
+        </a>
+
+        <a th:href="@{/selecionar-modulo}" class="btn btn-secondary">
+            ⬅ Voltar
+        </a>
+    </div>
 
 </nav>
 
@@ -161,6 +175,18 @@
                 class="btn btn-warning w-100">
             Iniciar Embalamento
         </button>
+    </div>
+
+    <div class="col-12">
+        <textarea
+                name="observacao"
+                class="form-control"
+                maxlength="255"
+                rows="2"
+                placeholder="Observação do pedido (opcional)"></textarea>
+        <small class="text-light">
+            Máximo de 255 caracteres.
+        </small>
     </div>
 
     </div>
@@ -318,6 +344,7 @@
                     </a>
                 </th>
                 <th>Representante</th>
+                <th>Observação</th>
                 <th>Valor</th>
                 <th>Embalador</th>
                 <th>Início</th>
@@ -338,6 +365,11 @@
                 </td>
 
                 <td th:text="${pedido.representante != null ? pedido.representante.nome : '-'}">
+                </td>
+
+                <td th:text="${pedido.observacao != null and !pedido.observacao.isBlank()
+                        ? pedido.observacao
+                        : '-'}">
                 </td>
 
                 <td th:text="'R$ ' + ${#numbers.formatDecimal(pedido.valorPedido, 1, 'POINT', 2, 'COMMA')}">

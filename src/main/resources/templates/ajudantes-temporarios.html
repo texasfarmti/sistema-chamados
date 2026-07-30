@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajudantes Temporários</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: "Segoe UI", sans-serif;
+        }
+        .navbar-texas {
+            background: black;
+            border-bottom: 3px solid #a855f7;
+        }
+        .card-texas {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(168, 85, 247, .15);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-texas px-3 px-md-4">
+    <h4 class="m-0">Ajudantes Temporários</h4>
+    <a th:href="@{/embalamento-pedido}"
+       class="btn btn-secondary">
+        Voltar
+    </a>
+</nav>
+
+<main class="container py-4">
+    <div th:if="${sucesso}"
+         class="alert alert-success"
+         th:text="${sucesso}">
+    </div>
+
+    <div th:if="${erro}"
+         class="alert alert-danger"
+         th:text="${erro}">
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <section class="card-texas">
+                <h5 th:text="${ajudante.id == null
+                        ? 'Cadastrar ajudante'
+                        : 'Editar ajudante'}">
+                </h5>
+
+                <hr>
+
+                <form method="post"
+                      th:action="@{/ajudantes-temporarios}">
+                    <input type="hidden"
+                           name="id"
+                           th:value="${ajudante.id}">
+
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">
+                            Nome do colaborador
+                        </label>
+                        <input id="nome"
+                               type="text"
+                               name="nome"
+                               class="form-control"
+                               maxlength="255"
+                               th:value="${ajudante.nome}"
+                               required>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input id="ativo"
+                               type="checkbox"
+                               name="ativo"
+                               value="true"
+                               class="form-check-input"
+                               th:checked="${ajudante.id == null or ajudante.ativo}">
+                        <label for="ativo" class="form-check-label">
+                            Exibir na lista de embaladores
+                        </label>
+                        <div class="form-text text-light">
+                            Desative quando o colaborador não estiver auxiliando
+                            no embalamento.
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit"
+                                class="btn btn-success">
+                            Salvar
+                        </button>
+                        <a th:if="${ajudante.id != null}"
+                           th:href="@{/ajudantes-temporarios}"
+                           class="btn btn-secondary">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <div class="col-lg-7">
+            <section class="card-texas">
+                <h5>Ajudantes cadastrados</h5>
+
+                <div class="table-responsive mt-3">
+                    <table class="table table-dark table-striped align-middle">
+                        <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${ajudantes}">
+                            <td th:text="${item.nome}"></td>
+                            <td>
+                                <span th:if="${item.ativo}"
+                                      class="badge bg-success">
+                                    Disponível
+                                </span>
+                                <span th:unless="${item.ativo}"
+                                      class="badge bg-secondary">
+                                    Indisponível
+                                </span>
+                            </td>
+                            <td>
+                                <a th:href="@{/ajudantes-temporarios/editar/{id}(id=${item.id})}"
+                                   class="btn btn-warning btn-sm">
+                                    Editar
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ajudantes)}">
+                            <td colspan="3"
+                                class="text-center text-secondary">
+                                Nenhum ajudante temporário cadastrado.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
